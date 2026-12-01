@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GradePulse — Kalkulator Target Nilai Rapor</title>
+    <meta name="description" content="Hitung target nilai minimal UAS agar rapor lulus KKM/target dengan rumus tertimbang yang transparan.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F766E'/%3E%3Cpath d='M32 16L12 26l20 10 20-10-20-10z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M20 31v11c0 4 5.4 7 12 7s12-3 12-7V31' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Konfigurasi Tailwind Custom -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        paper: '#F6F5F1',
+                        surface: '#FFFFFF',
+                        ink: '#14151A',
+                        muted: '#5C606E',
+                        hairline: '#E5E3DC',
+                        accent: '#0F766E',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =========================================================================
+           BASE EDITORIAL & TACTILE 3D DESIGN SYSTEM
+        ========================================================================= */
+        body {
+            background-color: #F6F5F1;
+            color: #14151A;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Micro-dot architectural paper texture + subtle ambient paper warmth */
+        .bg-paper-dots {
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(15, 118, 110, 0.055), transparent 38%),
+                radial-gradient(circle at 85% 18%, rgba(217, 119, 6, 0.045), transparent 34%),
+                radial-gradient(#D8D5CC 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 24px 24px;
+            background-attachment: fixed, fixed, scroll;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #EFEDE7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C7C4B8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9E9A8C;
+        }
+
+        /* Tactile Elevated Card */
+        .tactile-card {
+            background: #FFFFFF;
+            border: 1px solid #E5E3DC;
+            box-shadow: 
+                0 1px 2px rgba(20, 21, 26, 0.04),
+                0 10px 28px -8px rgba(20, 21, 26, 0.065),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+        }
+
+        .tactile-card-hover:hover {
+            transform: translateY(-3px);
+            border-color: #CFCBC0;
+            box-shadow: 
+                0 2px 4px rgba(20, 21, 26, 0.05),
+                0 20px 40px -12px rgba(20, 21, 26, 0.11),
+                inset 0 1px 0 rgba(255, 255, 255, 1);
+        }
+
+        /* Floating Navigation Bar */
+        .editorial-nav {
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(229, 227, 220, 0.95);
+            box-shadow: 
+                0 8px 28px -8px rgba(20, 21, 26, 0.09),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        /* =========================================================================
+           3D SCULPTED TYPOGRAPHY & EMERGING 3D TEXT ANIMATIONS
+        ========================================================================= */
+        .text-3d-relief {
+            color: #14151A;
+            text-shadow: 
+                0 1px 0 #E4E2DA,
+                0 2px 0 #DAD7CE,
+                0 3px 0 #CFCCC1,
+                0 8px 18px rgba(20, 21, 26, 0.10);
+        }
+
+        .text-3d-accent {
+            color: #0F766E;
+            text-shadow: 
+                0 1px 0 #CCFBF1,
+                0 2px 0 #99F6E4,
+                0 3px 0 #5EEAD4,
+                0 8px 18px rgba(15, 118, 110, 0.14);
+        }
+
+        .score-3d-ink {
+            color: #14151A;
+            text-shadow: 
+                0 1px 0 #E2E8F0,
+                0 2px 0 #CBD5E1,
+                0 3px 0 #94A3B8,
+                0 10px 22px rgba(15, 23, 42, 0.14);
+        }
+
+        .score-3d-emerald {
+            color: #047857;
+            text-shadow: 
+                0 1px 0 #D1FAE5,
+                0 2px 0 #A7F3D0,
+                0 3px 0 #6EE7B7,
+                0 10px 22px rgba(4, 120, 87, 0.16);
+        }
+
+        .score-3d-amber {
+            color: #B45309;
+            text-shadow: 
+                0 1px 0 #FEF3C7,
+                0 2px 0 #FDE68A,
+                0 3px 0 #FCD34D,
+                0 10px 22px rgba(180, 83, 9, 0.16);
+        }
+
+        .score-3d-rose {
+            color: #BE123C;
+            text-shadow: 
+                0 1px 0 #FFE4E6,
+                0 2px 0 #FECDD3,
+                0 3px 0 #FDA4AF,
+                0 10px 22px rgba(190, 18, 60, 0.16);
+        }
+
+        /* Animasi Huruf & Kata Muncul dari Ruang 3D */
+        .emerge-3d-word {
+            display: inline-block;
+            opacity: 0;
+            transform-origin: bottom center;
+            animation: emergeFromDepth 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes emergeFromDepth {
+            0% {
+                opacity: 0;
+                transform: perspective(700px) rotateX(-38deg) translateY(18px) translateZ(-24px);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(700px) rotateX(0deg) translateY(0px) translateZ(0px);
+            }
+        }
+
+        /* Animasi Pop 3D Saat Angka Berubah */
+        .number-pop-3d {
+            display: inline-block;
+            animation: popNumber3D 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes popNumber3D {
+            0% {
+                transform: perspective(500px) translateZ(26px) rotateX(10deg) scale(1.06);
+            }
+            100% {
+                transform: perspective(500px) translateZ(0px) rotateX(0deg) scale(1);
+            }
+        }
+
+        /* =========================================================================
+           3D SPATIAL TILT CARD (LAPISAN KEDALAMAN INTERAKTIF)
+        ========================================================================= */
+        .spatial-stage {
+            perspective: 1100px;
+        }
+
+        .spatial-card {
+            transform-style: preserve-3d;
+            transition: transform 0.2s ease-out, box-shadow 0.25s ease;
+            will-change: transform;
+        }
+
+        .layer-z-1 {
+            transform: translateZ(16px);
+        }
+        .layer-z-2 {
+            transform: translateZ(30px);
+        }
+        .layer-z-3 {
+            transform: translateZ(46px);
+        }
+
+        /* Tactile Primary Buttons */
+        .btn-tactile-dark {
+            background: #14151A;
+            color: #FFFFFF;
+            box-shadow: 
+                0 1px 0 rgba(255, 255, 255, 0.15) inset,
+                0 4px 0 #000000,
+                0 8px 18px rgba(20, 21, 26, 0.22);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease;
+        }
+        .btn-tactile-dark:hover {
+            background: #23252E;
+            transform: translateY(-1px);
+        }
+        .btn-tactile-dark:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #000000, 0 3px 8px rgba(20, 21, 26, 0.18);
+        }
+
+        .btn-tactile-accent {
+            background: #0F766E;
+            color: #FFFFFF;
+            box-shadow: 
+                0 1px 0 rgba(255, 255, 255, 0.22) inset,
+                0 4px 0 #094D47,
+                0 8px 18px rgba(15, 118, 110, 0.25);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease;
+        }
+        .btn-tactile-accent:hover {
+            background: #0D655E;
+            transform: translateY(-1px);
+        }
+        .btn-tactile-accent:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #094D47, 0 3px 8px rgba(15, 118, 110, 0.2);
+        }
+
+        /* Active Weight Preset */
+        .preset-btn-active {
+            border-color: #0F766E !important;
+            background: #F0FDFA !important;
+            box-shadow: 0 0 0 1px #0F766E;
+        }
+
+        /* Clean Tactile Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 7px;
+            border-radius: 999px;
+            background: #E5E3DC;
+            box-shadow: inset 0 1px 2px rgba(20, 21, 26, 0.12);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 19px;
+            width: 19px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 2.5px solid #0F766E;
+            margin-top: -6px;
+            box-shadow: 0 2px 6px rgba(20, 21, 26, 0.22);
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.14);
+            border-color: #14151A;
+        }
+
+        /* View Transition */
+        .view-section {
+            animation: viewFadeIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes viewFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Print Mode */
+        @media print {
+            body { background: #FFFFFF !important; }
+            .no-print { display: none !important; }
+            .tactile-card { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-paper bg-paper-dots text-ink selection:bg-teal-700 selection:text-white">
+
+    <!-- FLOATING EDITORIAL NAVBAR -->
+    <header class="sticky top-4 z-40 px-4 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto no-print">
+        <nav class="editorial-nav rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Brand Logo -->
+            <button onclick="switchView('landing')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-ink text-white flex items-center justify-center shadow-md group-hover:bg-teal-800 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-base sm:text-lg tracking-tight text-ink">GradePulse</span>
+                        <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200/80">Rapor</span>
+                    </div>
+                    <p class="text-[11px] text-muted hidden sm:block">Kalkulator Target Nilai Ujian</p>
+                </div>
+            </button>
+
+            <!-- Navigation Pills -->
+            <div class="flex items-center gap-1 sm:gap-1.5 bg-stone-100/90 p-1 rounded-xl border border-stone-200/80 overflow-x-auto max-w-full">
+                <button onclick="switchView('landing')" id="nav-landing" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all whitespace-nowrap bg-white text-ink shadow-sm">
+                    Beranda
+                </button>
+                <button onclick="openNewSubjectCalculator()" id="nav-calculator" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-muted hover:text-ink transition-all whitespace-nowrap">
+                    Mulai Hitung
+                </button>
+                <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-muted hover:text-ink transition-all whitespace-nowrap flex items-center gap-1.5">
+                    <span>Daftar Nilai</span>
+                    <span id="nav-badge-count" class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-stone-200/90 text-ink">0</span>
+                </button>
+                <button onclick="switchView('report')" id="nav-report" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-muted hover:text-ink transition-all whitespace-nowrap">
+                    Simulasi Rapor
+                </button>
+            </div>
+
+            <!-- Action CTA -->
+            <button onclick="openNewSubjectCalculator()" class="hidden md:flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold btn-tactile-accent">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Hitung Mapel</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20">
+
+        <!-- ===================================================================
+             VIEW 1: BERANDA (PANDUAN JELAS 3 LANGKAH + SPATIAL PREVIEW)
+        ==================================================================== -->
+        <section id="view-landing" class="view-section space-y-10">
+            
+            <!-- Hero Block -->
+            <div class="tactile-card rounded-3xl p-6 sm:p-10 lg:p-14 relative overflow-hidden">
+                <!-- Decorative paper corner accent -->
+                <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-teal-500/5 blur-3xl"></div>
+                <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-amber-500/5 blur-3xl"></div>
+
+                <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                    
+                    <!-- Kolom Kiri -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 text-xs font-bold">
+                            <span class="w-2 h-2 rounded-full bg-teal-600 animate-pulse"></span>
+                            <span>Alat Bantu Siswa Menghitung Target Nilai Ujian</span>
+                        </div>
+
+                        <!-- Judul Utama dengan Huruf 3D Relief -->
+                        <h1 class="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight leading-[1.12]">
+                            <span class="emerge-3d-word text-3d-relief" style="animation-delay: 0.04s;">Hitung</span>
+                            <span class="emerge-3d-word text-3d-relief" style="animation-delay: 0.10s;">Target</span>
+                            <br class="hidden sm:block">
+                            <span class="emerge-3d-word text-3d-accent" style="animation-delay: 0.18s;">Nilai</span>
+                            <span class="emerge-3d-word text-3d-accent" style="animation-delay: 0.25s;">Minimal</span>
+                            <span class="emerge-3d-word text-3d-accent" style="animation-delay: 0.32s;">UAS</span>
+                            <br>
+                            <span class="emerge-3d-word text-3d-relief" style="animation-delay: 0.40s;">Tanpa</span>
+                            <span class="emerge-3d-word text-3d-relief" style="animation-delay: 0.48s;">Bingung.</span>
+                        </h1>
+
+                        <p class="text-muted text-base sm:text-lg max-w-xl leading-relaxed">
+                            Cukup masukkan nilai tugas dan UTS yang sudah kamu dapatkan, lalu pilih bobot dari guru. Web ini akan langsung menghitung berapa skor minimal UAS agar rapor kamu lulus target/KKM.
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-4 pt-1">
+                            <button onclick="openNewSubjectCalculator()" class="px-6 py-4 rounded-2xl font-bold text-sm sm:text-base btn-tactile-dark flex items-center gap-2.5">
+                                <span>Mulai Hitung Sekarang</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                </svg>
+                            </button>
+                            <button onclick="switchView('dashboard')" class="px-6 py-4 rounded-2xl font-bold text-sm sm:text-base bg-stone-100 hover:bg-stone-200/80 text-ink border border-stone-200 transition-all">
+                                Lihat Daftar Nilaimu
+                            </button>
+                        </div>
+
+                        <!-- Micro feature pills -->
+                        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs font-semibold text-muted">
+                            <span class="flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                                Rumus Tertimbang Transparan
+                            </span>
+                            <span class="flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                                Simulasi Rapor "What-If"
+                            </span>
+                            <span class="flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                                Tersimpan Privat di Browser
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Simulasi Interaktif Langsung -->
+                    <div class="lg:col-span-5 spatial-stage py-2">
+                        <div id="hero-spatial-card" class="spatial-card rounded-3xl bg-[#FAF9F6] border border-stone-200/90 p-6 sm:p-7 shadow-xl space-y-5">
+                            
+                            <div class="layer-z-1 flex items-center justify-between pb-3 border-b border-stone-200/80">
+                                <div>
+                                    <span class="text-[11px] font-mono uppercase tracking-wider text-teal-800 font-bold">Coba Geser Langsung</span>
+                                    <h3 class="text-base font-extrabold text-ink">Simulasi Cepat</h3>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-white border border-stone-200 text-muted">
+                                    Bobot 30/30/40%
+                                </span>
+                            </div>
+
+                            <!-- Slider Interaktif -->
+                            <div class="layer-z-1 space-y-3.5">
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span class="text-ink">1. Rata-rata Tugasmu</span>
+                                        <span id="demo-tugas-val" class="font-mono text-teal-800">80</span>
+                                    </div>
+                                    <input type="range" id="demo-tugas" min="0" max="100" value="80" class="w-full" oninput="updateMiniDemo()">
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span class="text-ink">2. Nilai UTS-mu</span>
+                                        <span id="demo-uts-val" class="font-mono text-teal-800">75</span>
+                                    </div>
+                                    <input type="range" id="demo-uts" min="0" max="100" value="75" class="w-full" oninput="updateMiniDemo()">
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span class="text-ink">3. Target Nilai Rapor (KKM)</span>
+                                        <span id="demo-target-val" class="font-mono text-ink">80</span>
+                                    </div>
+                                    <input type="range" id="demo-target" min="50" max="100" value="80" class="w-full" oninput="updateMiniDemo()">
+                                </div>
+                            </div>
+
+                            <!-- Hasil Angka 3D -->
+                            <div class="layer-z-3 p-5 rounded-2xl bg-white border border-stone-200/90 shadow-md text-center space-y-2.5">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-muted">Skor UAS Minimal yang Dibutuhkan</p>
+                                <div>
+                                    <span id="demo-result-val" class="text-5xl font-extrabold font-mono tracking-tight score-3d-amber">83.8</span>
+                                </div>
+                                <!-- Progress gauge mini -->
+                                <div class="w-full h-2 rounded-full bg-stone-100 overflow-hidden border border-stone-200/70">
+                                    <div id="demo-progress-bar" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: 83.8%;"></div>
+                                </div>
+                                <p id="demo-status-text" class="text-xs font-bold text-amber-700">Perlu Usaha Ekstra</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Panduan 3 Langkah Super Jelas untuk Pengguna Baru -->
+            <div class="space-y-5">
+                <div class="text-center max-w-2xl mx-auto">
+                    <h2 class="text-2xl font-extrabold text-ink">Cara Menggunakan dalam 3 Langkah Mudah</h2>
+                    <p class="text-sm text-muted mt-1">Dirancang agar mudah dipahami bahkan saat pertama kali membuka aplikasi.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="tactile-card tactile-card-hover rounded-3xl p-6 sm:p-7 space-y-3">
+                        <div class="w-10 h-10 rounded-xl bg-ink text-white font-mono font-extrabold text-sm flex items-center justify-center shadow-sm">
+                            1
+                        </div>
+                        <h3 class="text-lg font-extrabold text-ink">Masukkan Nilai yang Ada</h3>
+                        <p class="text-sm text-muted leading-relaxed">
+                            Ketik nilai tugas harianmu (bisa tambah lebih dari satu tugas) dan nilai UTS. Jika sekolahmu tidak ada UTS, fitur UTS bisa dimatikan dengan sekali klik.
+                        </p>
+                    </div>
+
+                    <div class="tactile-card tactile-card-hover rounded-3xl p-6 sm:p-7 space-y-3">
+                        <div class="w-10 h-10 rounded-xl bg-teal-700 text-white font-mono font-extrabold text-sm flex items-center justify-center shadow-sm">
+                            2
+                        </div>
+                        <h3 class="text-lg font-extrabold text-ink">Pilih Bobot & Target</h3>
+                        <p class="text-sm text-muted leading-relaxed">
+                            Pilih paket bobot nilai dari gurumu (contoh: 30% Tugas, 30% UTS, 40% UAS) dan masukkan nilai KKM atau target rapor yang ingin dicapai.
+                        </p>
+                    </div>
+
+                    <div class="tactile-card tactile-card-hover rounded-3xl p-6 sm:p-7 space-y-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-600 text-white font-mono font-extrabold text-sm flex items-center justify-center shadow-sm">
+                            3
+                        </div>
+                        <h3 class="text-lg font-extrabold text-ink">Lihat Hasil & Rumusnya</h3>
+                        <p class="text-sm text-muted leading-relaxed">
+                            Layar langsung menampilkan nilai minimal UAS, rincian rumus perhitungannya, serta saran remedial jika nilai saat ini masih kurang.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             VIEW 2: WORKSPACE KALKULATOR (ALUR KRONOLOGIS + RUMUS TRANSPARAN)
+        ==================================================================== -->
+        <section id="view-calculator" class="view-section hidden space-y-6">
+            
+            <!-- Header Workspace -->
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight text-3d-relief">Kalkulator Target Nilai</h2>
+                    <p class="text-sm text-muted mt-0.5">Ikuti urutan langkah 1 sampai 3 di sebelah kiri untuk melihat hasil UAS di sebelah kanan.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="calc-mode-badge" class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold bg-white text-ink border border-stone-200 shadow-sm">
+                        Mata Pelajaran Baru
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- PANEL KIRI: INPUT TERSTRUKTUR 3 LANGKAH (7 Kolom) -->
+                <div class="lg:col-span-7 tactile-card rounded-3xl p-6 sm:p-8 space-y-7">
+                    
+                    <!-- Nama Mata Pelajaran -->
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-ink mb-2">Nama Mata Pelajaran</label>
+                        <input type="text" id="calc-subject-name" placeholder="Ketik nama pelajaran, misal: Matematika..." oninput="recalculateLive()" class="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-stone-300 focus:border-teal-700 focus:bg-white focus:outline-none text-ink font-bold text-sm transition-all">
+                        
+                        <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
+                            <span class="text-[11px] text-muted mr-1">Pilihan cepat:</span>
+                            <button type="button" onclick="setSubjectName('Matematika')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-ink transition-all">Matematika</button>
+                            <button type="button" onclick="setSubjectName('Bahasa Indonesia')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-ink transition-all">B. Indonesia</button>
+                            <button type="button" onclick="setSubjectName('Bahasa Inggris')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-ink transition-all">B. Inggris</button>
+                            <button type="button" onclick="setSubjectName('IPA / Fisika')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-ink transition-all">IPA / Fisika</button>
+                            <button type="button" onclick="setSubjectName('Informatika')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-ink transition-all">Informatika</button>
+                        </div>
+                    </div>
+
+                    <hr class="border-stone-200/80">
+
+                    <!-- LANGKAH 1: NILAI YANG SUDAH KAMU MILIKI -->
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-ink text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <h3 class="text-base font-extrabold text-ink">Masukkan Nilai yang Sudah Ada</h3>
+                                <p class="text-xs text-muted">Isi nilai tugas dan UTS yang sudah keluar (skala 0–100).</p>
+                            </div>
+                        </div>
+
+                        <!-- Sub-box Tugas -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-[#FAF9F6] border border-stone-200/90 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="text-sm font-extrabold text-ink">Nilai Tugas / Ulangan Harian</h4>
+                                    <p class="text-[11px] text-muted">Jika ada lebih dari 1 tugas, sistem otomatis menghitung rata-ratanya.</p>
+                                </div>
+                                <div class="text-right shrink-0 ml-2">
+                                    <span class="text-[10px] uppercase font-bold text-muted block">Rata-rata</span>
+                                    <span id="calc-tugas-avg" class="text-base font-extrabold font-mono text-teal-800">80.0</span>
+                                </div>
+                            </div>
+
+                            <div id="tugas-inputs-list" class="space-y-2.5 pt-1">
+                                <!-- Render dinamis JS -->
+                            </div>
+
+                            <button type="button" onclick="addTugasRow()" class="w-full py-2.5 rounded-xl border border-dashed border-stone-300 hover:border-teal-700 hover:bg-teal-50/50 text-ink hover:text-teal-800 text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span>Tambah Nilai Tugas Lainnya</span>
+                            </button>
+                        </div>
+
+                        <!-- Sub-box UTS -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-[#FAF9F6] border border-stone-200/90 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="text-sm font-extrabold text-ink">Nilai UTS / PTS</h4>
+                                    <p class="text-[11px] text-muted">Matikan tombol di kanan jika belum ada nilai UTS.</p>
+                                </div>
+                                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                    <input type="checkbox" id="calc-has-uts" checked onchange="toggleUtsAvailability()" class="w-4 h-4 accent-teal-700 rounded">
+                                    <span id="calc-has-uts-label" class="text-xs font-bold text-teal-800">Sertakan UTS</span>
+                                </label>
+                            </div>
+
+                            <div id="uts-input-controls" class="space-y-2 pt-1 transition-opacity">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-semibold text-muted">Geser atau ketik skor UTS:</span>
+                                    <input type="number" id="calc-uts-num" min="0" max="100" value="75" oninput="syncUtsFromNum()" class="w-20 px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-right font-mono font-bold text-ink text-sm focus:outline-none focus:border-teal-700">
+                                </div>
+                                <input type="range" id="calc-uts-range" min="0" max="100" value="75" oninput="syncUtsFromRange()" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-stone-200/80">
+
+                    <!-- LANGKAH 2: TARGET NILAI RAPOR -->
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-teal-700 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <h3 class="text-base font-extrabold text-ink">Tentukan Target Nilai Rapor (KKM)</h3>
+                                <p class="text-xs text-muted">Berapa nilai akhir minimal yang ingin kamu capai di rapor?</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 sm:p-5 rounded-2xl bg-[#FAF9F6] border border-stone-200/90 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs text-muted">Target umum:</span>
+                                    <button type="button" onclick="setTargetQuick(75)" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-white hover:bg-stone-100 border border-stone-200 text-ink transition-colors">75</button>
+                                    <button type="button" onclick="setTargetQuick(80)" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-white hover:bg-stone-100 border border-stone-200 text-ink transition-colors">80</button>
+                                    <button type="button" onclick="setTargetQuick(85)" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-white hover:bg-stone-100 border border-stone-200 text-ink transition-colors">85</button>
+                                    <button type="button" onclick="setTargetQuick(90)" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-white hover:bg-stone-100 border border-stone-200 text-ink transition-colors">90</button>
+                                </div>
+                                <input type="number" id="calc-target-num" min="0" max="100" value="80" oninput="syncTargetFromNum()" class="w-20 px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-right font-mono font-bold text-teal-800 text-sm focus:outline-none focus:border-teal-700">
+                            </div>
+                            <input type="range" id="calc-target-range" min="50" max="100" value="80" oninput="syncTargetFromRange()" class="w-full">
+                        </div>
+                    </div>
+
+                    <hr class="border-stone-200/80">
+
+                    <!-- LANGKAH 3: BOBOT PERSENTASE PENILAIAN -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-6 h-6 rounded-lg bg-amber-600 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                                <div>
+                                    <h3 class="text-base font-extrabold text-ink">Atur Persentase Bobot Guru</h3>
+                                    <p class="text-xs text-muted">Pilih aturan pembagian nilai dari gurumu (total selalu 100%).</p>
+                                </div>
+                            </div>
+                            <span id="weight-total-badge" class="px-3 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
+                                Total: 100%
+                            </span>
+                        </div>
+
+                        <div class="p-4 sm:p-5 rounded-2xl bg-[#FAF9F6] border border-stone-200/90 space-y-4">
+                            <!-- Preset Bobot Umum Sekolah -->
+                            <div class="space-y-1.5">
+                                <span class="text-[11px] font-bold text-muted block">Pilih Paket Bobot Umum (Klik untuk langsung pakai):</span>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="weight-presets-grid">
+                                    <button type="button" data-preset="30-30-40" onclick="applyWeightPreset(30, 30, 40)" class="preset-btn p-2.5 rounded-xl bg-white hover:border-teal-700 border border-stone-200 text-left transition-all">
+                                        <span class="text-[11px] font-extrabold text-ink block">Standar</span>
+                                        <span class="text-[10px] font-mono text-muted">30 / 30 / 40%</span>
+                                    </button>
+                                    <button type="button" data-preset="20-30-50" onclick="applyWeightPreset(20, 30, 50)" class="preset-btn p-2.5 rounded-xl bg-white hover:border-teal-700 border border-stone-200 text-left transition-all">
+                                        <span class="text-[11px] font-extrabold text-ink block">Fokus Ujian</span>
+                                        <span class="text-[10px] font-mono text-muted">20 / 30 / 50%</span>
+                                    </button>
+                                    <button type="button" data-preset="40-20-40" onclick="applyWeightPreset(40, 20, 40)" class="preset-btn p-2.5 rounded-xl bg-white hover:border-teal-700 border border-stone-200 text-left transition-all">
+                                        <span class="text-[11px] font-extrabold text-ink block">Fokus Tugas</span>
+                                        <span class="text-[10px] font-mono text-muted">40 / 20 / 40%</span>
+                                    </button>
+                                    <button type="button" data-preset="50-0-50" onclick="applyWeightPreset(50, 0, 50)" class="preset-btn p-2.5 rounded-xl bg-white hover:border-teal-700 border border-stone-200 text-left transition-all">
+                                        <span class="text-[11px] font-extrabold text-ink block">Tanpa UTS</span>
+                                        <span class="text-[10px] font-mono text-muted">50 / 0 / 50%</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Segmented Weight Bar -->
+                            <div class="w-full h-2.5 rounded-full bg-stone-200 overflow-hidden flex">
+                                <div id="bar-w-tugas" class="bg-stone-800 transition-all duration-200" style="width: 30%"></div>
+                                <div id="bar-w-uts" class="bg-teal-600 transition-all duration-200" style="width: 30%"></div>
+                                <div id="bar-w-uas" class="bg-amber-600 transition-all duration-200" style="width: 40%"></div>
+                            </div>
+
+                            <!-- Sliders dengan Auto-Balance 100% -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-ink font-bold">Bobot Tugas</span>
+                                        <span id="w-tugas-label" class="font-mono font-bold text-ink">30%</span>
+                                    </div>
+                                    <input type="range" id="calc-w-tugas" min="0" max="90" step="5" value="30" oninput="onWeightSliderChange('tugas')" class="w-full">
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-teal-800 font-bold">Bobot UTS</span>
+                                        <span id="w-uts-label" class="font-mono font-bold text-teal-800">30%</span>
+                                    </div>
+                                    <input type="range" id="calc-w-uts" min="0" max="90" step="5" value="30" oninput="onWeightSliderChange('uts')" class="w-full">
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-amber-800 font-bold">Bobot UAS</span>
+                                        <span id="w-uas-label" class="font-mono font-bold text-amber-800">40%</span>
+                                    </div>
+                                    <input type="range" id="calc-w-uas" min="5" max="95" step="5" value="40" oninput="onWeightSliderChange('uas')" class="w-full">
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-1 border-t border-stone-200/70">
+                                <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-muted">
+                                    <input type="checkbox" id="auto-lock-weights" checked class="w-3.5 h-3.5 accent-teal-700 rounded">
+                                    <span>Otomatis seimbangkan total bobot agar tetap 100%</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL KANAN: HASIL 3D SCULPTED SCORE + RINCIAN RUMUS TRANSPARAN (5 Kolom) -->
+                <div class="lg:col-span-5 spatial-stage sticky top-24">
+                    <div id="calc-spatial-card" class="spatial-card tactile-card rounded-3xl p-6 sm:p-8 space-y-5">
+                        
+                        <!-- Header Status -->
+                        <div class="layer-z-1 flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-muted">Hasil Perhitungan</span>
+                            <div id="calc-status-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                Perlu Usaha Ekstra
+                            </div>
+                        </div>
+
+                        <!-- Plinth Angka 3D Timbul -->
+                        <div class="layer-z-3 p-6 rounded-2xl bg-[#FAF9F6] border border-stone-200/90 shadow-inner text-center space-y-2">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-muted">Nilai Minimal UAS yang Harus Diraih</p>
+                            <div>
+                                <span id="calc-result-uas" class="text-6xl sm:text-7xl font-extrabold font-mono tracking-tight score-3d-amber">83.8</span>
+                            </div>
+                            <!-- Progress visual terhadap skala 100 -->
+                            <div class="max-w-[220px] mx-auto w-full h-2 rounded-full bg-stone-200/80 overflow-hidden">
+                                <div id="calc-result-bar" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: 83.8%;"></div>
+                            </div>
+                            <p id="calc-result-subtitle" class="text-xs text-muted">Dari nilai maksimal UAS <strong>100.0</strong></p>
+                        </div>
+
+                        <!-- Dua Metrik yang Mudah Dipahami Siswa -->
+                        <div class="layer-z-2 grid grid-cols-2 gap-3">
+                            <div class="p-3.5 rounded-2xl bg-[#FAF9F6] border border-stone-200/80">
+                                <p class="text-[11px] font-semibold text-muted">Rata-Rata Saat Ini</p>
+                                <p id="calc-standing-avg" class="text-xl font-extrabold font-mono text-ink mt-0.5">77.5</p>
+                                <p class="text-[10px] text-muted mt-0.5">Skala 0–100 sebelum UAS</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-[#FAF9F6] border border-stone-200/80">
+                                <p class="text-[11px] font-semibold text-muted">Poin Rapor Terkumpul</p>
+                                <p id="calc-secured-points" class="text-xl font-extrabold font-mono text-teal-800 mt-0.5">46.5 <span class="text-xs font-normal text-muted">/ 60</span></p>
+                                <p class="text-[10px] text-muted mt-0.5">Modal nilai sebelum UAS</p>
+                            </div>
+                        </div>
+
+                        <!-- Rincian Rumus Langkah-demi-Langkah -->
+                        <div class="layer-z-1 p-4 rounded-2xl bg-white border border-stone-200 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-ink">Rincian Cara Hitung</span>
+                                <span class="text-[10px] font-mono text-muted">Rumus Tertimbang</span>
+                            </div>
+                            <div id="calc-formula-breakdown" class="text-xs font-mono text-stone-700 space-y-1 bg-[#FAF9F6] p-3 rounded-xl border border-stone-200/70">
+                                <!-- Diisi dinamis oleh JS -->
+                            </div>
+                        </div>
+
+                        <!-- Kotak Rekomendasi Strategi -->
+                        <div id="calc-advisor-box" class="layer-z-1 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1.5">
+                            <div class="flex items-center gap-2 text-xs font-extrabold text-amber-900">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span>Kesimpulan & Saran</span>
+                            </div>
+                            <p id="calc-advisor-text" class="text-xs text-stone-700 leading-relaxed">
+                                Kamu butuh minimal 83.8 saat UAS untuk mencapai target 80.
+                            </p>
+                        </div>
+
+                        <!-- Tombol Simpan -->
+                        <button type="button" id="btn-save-subject" onclick="saveCurrentSubject()" class="w-full py-4 rounded-2xl font-bold text-sm btn-tactile-dark flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>Simpan ke Daftar Nilai Saya</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             VIEW 3: DAFTAR NILAI / DASHBOARD
+        ==================================================================== -->
+        <section id="view-dashboard" class="view-section hidden space-y-8">
+            
+            <!-- Header Dashboard -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight text-3d-relief">Daftar Nilai Tersimpan</h2>
+                    <p class="text-sm text-muted mt-1">Semua mata pelajaran yang sudah kamu hitung dan simpan akan muncul di sini.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="btn-clear-all" onclick="promptClearAllSubjects()" class="hidden px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-muted hover:text-rose-700 border border-stone-200 transition-all">
+                        Hapus Semua
+                    </button>
+                    <button onclick="openNewSubjectCalculator()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold btn-tactile-accent flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Hitung Mapel Baru</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- EMPTY STATE -->
+            <div id="dashboard-empty-state" class="tactile-card rounded-3xl p-8 sm:p-14 text-center max-w-2xl mx-auto space-y-5">
+                <div class="w-16 h-16 rounded-2xl bg-teal-50 border border-teal-200 text-teal-800 flex items-center justify-center mx-auto">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-ink">Belum Ada Mata Pelajaran</h3>
+                    <p class="text-sm text-muted max-w-md mx-auto leading-relaxed">
+                        Daftar nilaimu masih kosong karena belum ada perhitungan yang disimpan. Mulai hitung mata pelajaran pertamamu sekarang.
+                    </p>
+                </div>
+                <div class="pt-2">
+                    <button onclick="openNewSubjectCalculator()" class="px-7 py-3.5 rounded-2xl font-bold text-sm btn-tactile-dark inline-flex items-center gap-2">
+                        <span>Hitung Mata Pelajaran Pertama</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KONTEN DASHBOARD -->
+            <div id="dashboard-populated-content" class="hidden space-y-8">
+                
+                <!-- Top KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="tactile-card rounded-3xl p-6">
+                        <span class="text-xs font-bold uppercase tracking-wider text-muted block mb-2">Rata-Rata Nilai Sementara</span>
+                        <div class="flex items-baseline gap-2">
+                            <span id="kpi-standing-avg" class="text-4xl font-extrabold font-mono score-3d-ink">0.0</span>
+                            <span class="text-xs text-muted">skala 100</span>
+                        </div>
+                        <p class="text-xs text-muted mt-2">Rata-rata nilai Tugas & UTS sebelum ujian akhir.</p>
+                    </div>
+
+                    <div class="tactile-card rounded-3xl p-6">
+                        <span class="text-xs font-bold uppercase tracking-wider text-muted block mb-2">Rata-Rata Target UAS</span>
+                        <div class="flex items-baseline gap-2">
+                            <span id="kpi-uas-avg" class="text-4xl font-extrabold font-mono score-3d-emerald">0.0</span>
+                            <span class="text-xs text-muted">skor minimal</span>
+                        </div>
+                        <p id="kpi-target-rapor-sub" class="text-xs text-muted mt-2">Untuk mencapai rata-rata target rapor 80.0</p>
+                    </div>
+
+                    <div class="tactile-card rounded-3xl p-6">
+                        <span class="text-xs font-bold uppercase tracking-wider text-muted block mb-2">Status Mata Pelajaran</span>
+                        <div class="flex flex-wrap items-center gap-2 mt-2">
+                            <span id="kpi-safe-count" class="px-3 py-1 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">0 Aman</span>
+                            <span id="kpi-effort-count" class="px-3 py-1 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">0 Usaha Ekstra</span>
+                            <span id="kpi-critical-count" class="px-3 py-1 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200">0 Kritis</span>
+                        </div>
+                        <p class="text-xs text-muted mt-3">Klik "Edit & Rincian" untuk mengubah nilai.</p>
+                    </div>
+                </div>
+
+                <!-- Grafik Batang Perbandingan Poin -->
+                <div class="tactile-card rounded-3xl p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-ink">Poin Rapor Terkumpul vs Target Akhir</h3>
+                            <p class="text-xs text-muted">Batang hijau adalah poin yang sudah kamu kantongi sebelum UAS; garis hitam adalah batas target rapor.</p>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs font-semibold">
+                            <span class="flex items-center gap-1.5 text-ink">
+                                <span class="w-3 h-3 rounded-sm bg-teal-700"></span>
+                                Poin Terkumpul
+                            </span>
+                            <span class="flex items-center gap-1.5 text-muted">
+                                <span class="w-3 h-3 rounded-sm bg-stone-200"></span>
+                                Batas Target
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="dashboard-chart-container" class="space-y-4">
+                        <!-- Render dinamis JS -->
+                    </div>
+                </div>
+
+                <!-- Grid Kartu Mata Pelajaran -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-extrabold text-ink">Rincian per Mata Pelajaran</h3>
+                        <span id="subject-total-label" class="text-xs font-mono font-semibold text-muted">0 Mata Pelajaran</span>
+                    </div>
+                    <div id="dashboard-subjects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Render dinamis JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             VIEW 4: SIMULASI RAPOR & WHAT-IF SIMULATOR
+        ==================================================================== -->
+        <section id="view-report" class="view-section hidden space-y-8">
+            
+            <!-- Header Rekap -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight text-3d-relief">Simulasi Nilai Rapor Akhir</h2>
+                    <p class="text-sm text-muted mt-1">Uji prediksi nilai rapormu jika nanti kamu mendapatkan skor tertentu saat UAS.</p>
+                </div>
+                <div id="report-action-buttons" class="flex flex-wrap items-center gap-3 no-print">
+                    <button onclick="copyReportSummary()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-stone-100 text-ink border border-stone-200 transition-all flex items-center gap-2 shadow-sm">
+                        <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                        <span>Salin Ringkasan</span>
+                    </button>
+                    <button onclick="window.print()" class="px-4 py-2.5 rounded-xl text-xs font-bold btn-tactile-dark flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        <span>Cetak / Simpan PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty State jika belum ada mata pelajaran -->
+            <div id="report-empty-state" class="tactile-card rounded-3xl p-10 text-center max-w-xl mx-auto space-y-4">
+                <h3 class="text-lg font-extrabold text-ink">Belum Ada Data untuk Disimulasikan</h3>
+                <p class="text-xs text-muted leading-relaxed">Tambahkan dan simpan minimal satu mata pelajaran di menu <strong>Mulai Hitung</strong> agar tabel simulasi rapor dapat ditampilkan.</p>
+                <button onclick="openNewSubjectCalculator()" class="px-6 py-3 rounded-xl text-xs font-bold btn-tactile-accent">Hitung Mata Pelajaran Sekarang</button>
+            </div>
+
+            <!-- Konten Simulasi Rapor -->
+            <div id="report-populated-content" class="hidden space-y-8">
+                <!-- Interactive What-If Control -->
+                <div class="tactile-card rounded-3xl p-6 sm:p-8 no-print">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <div class="lg:col-span-7 space-y-3">
+                            <span class="inline-block px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">
+                                Simulasi "Bagaimana Jika"
+                            </span>
+                            <h3 class="text-xl font-extrabold text-ink">Jika nanti semua nilai UAS-mu mendapat skor...</h3>
+                            <div class="pt-2">
+                                <div class="flex justify-between text-xs font-bold mb-2">
+                                    <span class="text-muted">Geser perkiraan nilai UAS</span>
+                                    <span id="whatif-uas-display" class="text-lg font-mono text-teal-800">85</span>
+                                </div>
+                                <input type="range" id="whatif-uas-slider" min="0" max="100" value="85" oninput="renderReportTable()" class="w-full">
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                            <div class="p-4 rounded-2xl bg-[#FAF9F6] border border-stone-200 text-center">
+                                <p class="text-xs font-semibold text-muted">Prediksi Rata-Rata Rapor</p>
+                                <p id="whatif-final-gpa" class="text-3xl sm:text-4xl font-extrabold font-mono score-3d-emerald mt-1">0.0</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-[#FAF9F6] border border-stone-200 text-center">
+                                <p class="text-xs font-semibold text-muted">Mapel Lulus Target</p>
+                                <p id="whatif-passed-count" class="text-3xl sm:text-4xl font-extrabold font-mono score-3d-ink mt-1">0/0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Rekapitulasi Rapor -->
+                <div class="tactile-card rounded-3xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-stone-200 bg-[#FAF9F6] text-[11px] font-bold uppercase tracking-wider text-muted">
+                                    <th class="py-4 px-6">Mata Pelajaran</th>
+                                    <th class="py-4 px-4">Bobot (T/UTS/UAS)</th>
+                                    <th class="py-4 px-4 text-right">Rata Tugas</th>
+                                    <th class="py-4 px-4 text-right">UTS</th>
+                                    <th class="py-4 px-4 text-right">Target</th>
+                                    <th class="py-4 px-4 text-right">Min. UAS</th>
+                                    <th class="py-4 px-4 text-right">Prediksi Rapor</th>
+                                    <th class="py-4 px-6 text-center">Status Prediksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-table-body" class="divide-y divide-stone-200/80 text-sm">
+                                <!-- Render dinamis JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-hairline/80 bg-white/50 backdrop-blur-sm py-5 px-4 sm:px-6 lg:px-8 no-print">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+            <div class="flex items-center gap-2 font-semibold text-ink">
+                <span>GradePulse</span>
+                <span class="text-stone-300">•</span>
+                <span class="font-normal text-muted">Kalkulator Target Nilai Rapor</span>
+            </div>
+            <p>Semua perhitungan diproses langsung dan tersimpan lokal di browser Anda.</p>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- CUSTOM MODAL KONFIRMASI HAPUS -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm">
+        <div class="tactile-card rounded-3xl p-6 max-w-sm w-full space-y-4">
+            <div class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+            </div>
+            <div>
+                <h4 id="delete-modal-title" class="text-lg font-extrabold text-ink">Hapus Mata Pelajaran?</h4>
+                <p id="delete-modal-desc" class="text-xs text-muted mt-1 leading-relaxed">Data perhitungan mata pelajaran ini akan dihapus dari daftar nilaimu.</p>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 hover:bg-stone-200 text-ink transition-all">Batal</button>
+                <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-all">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* =========================================================================
+           1. STATE & DATA MANAGEMENT
+        ========================================================================= */
+        const STORAGE_KEY = 'gradepulse_clean_subjects_v2';
+
+        let subjects = [];
+        let editingSubjectId = null;
+        let currentTugasInputs = [80];
+        let subjectToDeleteId = null;
+
+        function loadSubjects() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        subjects = parsed;
+                        updateNavBadge();
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Memulai dengan daftar nilai kosong.');
+            }
+            subjects = [];
+            updateNavBadge();
+        }
+
+        function saveSubjectsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(subjects));
+            } catch (e) {
+                console.warn('Gagal menyimpan ke localStorage.');
+            }
+            updateNavBadge();
+        }
+
+        function updateNavBadge() {
+            document.getElementById('nav-badge-count').textContent = subjects.length;
+        }
+
+        /* =========================================================================
+           2. LOGIKA PERHITUNGAN NILAI
+        ========================================================================= */
+        function calculateSubjectMetrics(sub) {
+            const validTugas = sub.tugasList.map(v => Math.min(100, Math.max(0, Number(v) || 0)));
+            const tugasAvg = validTugas.length > 0
+                ? validTugas.reduce((acc, v) => acc + v, 0) / validTugas.length
+                : 0;
+
+            const hasUts = sub.hasUts !== false;
+            const effectiveUts = hasUts ? Math.min(100, Math.max(0, Number(sub.uts) || 0)) : 0;
+            const effectiveWUts = hasUts ? Number(sub.wUts) : 0;
+            const wTugas = Number(sub.wTugas);
+            const wUas = Number(sub.wUas);
+            const target = Number(sub.target);
+
+            const contribTugas = tugasAvg * (wTugas / 100);
+            const contribUts = effectiveUts * (effectiveWUts / 100);
+            const securedPoints = contribTugas + contribUts;
+
+            const completedWeight = wTugas + effectiveWUts;
+            const standingAvg = completedWeight > 0 ? (securedPoints / (completedWeight / 100)) : 0;
+
+            const neededPoints = target - securedPoints;
+            let requiredUas = 0;
+
+            if (wUas > 0) {
+                requiredUas = neededPoints / (wUas / 100);
+            } else {
+                requiredUas = neededPoints <= 0 ? 0 : 999;
+            }
+
+            const maxPossibleFinal = securedPoints + (100 * (wUas / 100));
+
+            let status = 'SAFE';
+            let statusLabel = 'Posisi Aman';
+            let colorClass = 'emerald';
+
+            if (wUas === 0) {
+                if (securedPoints >= target) {
+                    status = 'ACHIEVED';
+                    statusLabel = 'Target Tercapai';
+                    colorClass = 'emerald';
+                } else {
+                    status = 'CRITICAL';
+                    statusLabel = 'Belum Tercapai';
+                    colorClass = 'rose';
+                }
+            } else if (requiredUas <= 0) {
+                status = 'ACHIEVED';
+                statusLabel = 'Target Sudah Aman';
+                colorClass = 'emerald';
+            } else if (requiredUas <= 75) {
+                status = 'SAFE';
+                statusLabel = 'Posisi Aman';
+                colorClass = 'emerald';
+            } else if (requiredUas <= 100) {
+                status = 'EFFORT';
+                statusLabel = 'Perlu Usaha Ekstra';
+                colorClass = 'amber';
+            } else {
+                status = 'CRITICAL';
+                statusLabel = 'Melebihi Batas 100';
+                colorClass = 'rose';
+            }
+
+            return {
+                tugasAvg,
+                effectiveUts,
+                hasUts,
+                wTugas,
+                effectiveWUts,
+                wUas,
+                contribTugas,
+                contribUts,
+                securedPoints,
+                completedWeight,
+                standingAvg,
+                neededPoints,
+                requiredUas,
+                maxPossibleFinal,
+                status,
+                statusLabel,
+                colorClass
+            };
+        }
+
+        /* =========================================================================
+           3. NAVIGASI ANTAR HALAMAN
+        ========================================================================= */
+        function switchView(viewName) {
+            const views = ['landing', 'calculator', 'dashboard', 'report'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                const navBtn = document.getElementById(`nav-${v}`);
+                if (v === viewName) {
+                    el.classList.remove('hidden');
+                    if (navBtn) {
+                        navBtn.classList.add('bg-white', 'text-ink', 'shadow-sm', 'font-bold');
+                        navBtn.classList.remove('text-muted', 'font-semibold');
+                    }
+                } else {
+                    el.classList.add('hidden');
+                    if (navBtn) {
+                        navBtn.classList.remove('bg-white', 'text-ink', 'shadow-sm', 'font-bold');
+                        navBtn.classList.add('text-muted', 'font-semibold');
+                    }
+                }
+            });
+
+            if (viewName === 'dashboard') {
+                renderDashboard();
+            } else if (viewName === 'calculator') {
+                recalculateLive();
+            } else if (viewName === 'report') {
+                renderReportTable();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =========================================================================
+           4. INTERACTIVE 3D SPATIAL TILT CARD
+        ========================================================================= */
+        function attachSpatialTilt(elementId, maxTilt = 5) {
+            const card = document.getElementById(elementId);
+            if (!card) return;
+            const stage = card.parentElement;
+
+            stage.addEventListener('mousemove', (e) => {
+                const rect = stage.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                const rotateY = x * (maxTilt * 2);
+                const rotateX = -y * (maxTilt * 2);
+                card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+            });
+
+            stage.addEventListener('mouseleave', () => {
+                card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            });
+        }
+
+        /* =========================================================================
+           5. MINI SIMULATOR DI HALAMAN DEPAN
+        ========================================================================= */
+        function updateMiniDemo() {
+            const tugas = Number(document.getElementById('demo-tugas').value);
+            const uts = Number(document.getElementById('demo-uts').value);
+            const target = Number(document.getElementById('demo-target').value);
+
+            document.getElementById('demo-tugas-val').textContent = tugas;
+            document.getElementById('demo-uts-val').textContent = uts;
+            document.getElementById('demo-target-val').textContent = target;
+
+            const secured = (tugas * 0.30) + (uts * 0.30);
+            const reqUas = (target - secured) / 0.40;
+
+            const resultEl = document.getElementById('demo-result-val');
+            const statusEl = document.getElementById('demo-status-text');
+            const barEl = document.getElementById('demo-progress-bar');
+
+            const barPct = Math.min(100, Math.max(0, reqUas));
+            barEl.style.width = `${barPct}%`;
+
+            if (reqUas <= 0) {
+                resultEl.textContent = '0.0';
+                resultEl.className = 'text-5xl font-extrabold font-mono tracking-tight score-3d-emerald';
+                barEl.className = 'h-full rounded-full bg-emerald-600 transition-all duration-300';
+                statusEl.textContent = 'Sudah Lulus Target!';
+                statusEl.className = 'text-xs font-bold text-emerald-700';
+            } else if (reqUas <= 75) {
+                resultEl.textContent = reqUas.toFixed(1);
+                resultEl.className = 'text-5xl font-extrabold font-mono tracking-tight score-3d-emerald';
+                barEl.className = 'h-full rounded-full bg-emerald-600 transition-all duration-300';
+                statusEl.textContent = 'Posisi Aman';
+                statusEl.className = 'text-xs font-bold text-emerald-700';
+            } else if (reqUas <= 100) {
+                resultEl.textContent = reqUas.toFixed(1);
+                resultEl.className = 'text-5xl font-extrabold font-mono tracking-tight score-3d-amber';
+                barEl.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
+                statusEl.textContent = 'Perlu Usaha Ekstra';
+                statusEl.className = 'text-xs font-bold text-amber-700';
+            } else {
+                resultEl.textContent = reqUas.toFixed(1);
+                resultEl.className = 'text-5xl font-extrabold font-mono tracking-tight score-3d-rose';
+                barEl.className = 'h-full rounded-full bg-rose-600 transition-all duration-300';
+                statusEl.textContent = 'Di atas 100 — Perlu Remedial Tugas';
+                statusEl.className = 'text-xs font-bold text-rose-700';
+            }
+        }
+
+        /* =========================================================================
+           6. WORKSPACE KALKULATOR REAL-TIME
+        ========================================================================= */
+        function openNewSubjectCalculator() {
+            editingSubjectId = null;
+            document.getElementById('calc-mode-badge').textContent = 'Mata Pelajaran Baru';
+            document.getElementById('calc-subject-name').value = '';
+            currentTugasInputs = [80];
+            
+            document.getElementById('calc-has-uts').checked = true;
+            toggleUtsAvailability(false);
+            document.getElementById('calc-uts-num').value = 75;
+            document.getElementById('calc-uts-range').value = 75;
+            
+            document.getElementById('calc-target-num').value = 80;
+            document.getElementById('calc-target-range').value = 80;
+            
+            document.getElementById('calc-w-tugas').value = 30;
+            document.getElementById('calc-w-uts').value = 30;
+            document.getElementById('calc-w-uas').value = 40;
+            document.getElementById('auto-lock-weights').checked = true;
+
+            renderTugasInputs();
+            switchView('calculator');
+        }
+
+        function editSubjectInCalculator(id) {
+            const sub = subjects.find(s => s.id === id);
+            if (!sub) return;
+
+            editingSubjectId = sub.id;
+            document.getElementById('calc-mode-badge').textContent = `Edit: ${sub.name}`;
+            document.getElementById('calc-subject-name').value = sub.name;
+            currentTugasInputs = [...sub.tugasList];
+
+            const hasUts = sub.hasUts !== false;
+            document.getElementById('calc-has-uts').checked = hasUts;
+            toggleUtsAvailability(false);
+            document.getElementById('calc-uts-num').value = sub.uts;
+            document.getElementById('calc-uts-range').value = sub.uts;
+
+            document.getElementById('calc-target-num').value = sub.target;
+            document.getElementById('calc-target-range').value = sub.target;
+
+            document.getElementById('calc-w-tugas').value = sub.wTugas;
+            document.getElementById('calc-w-uts').value = hasUts ? sub.wUts : 0;
+            document.getElementById('calc-w-uas').value = sub.wUas;
+
+            renderTugasInputs();
+            switchView('calculator');
+        }
+
+        function setSubjectName(name) {
+            document.getElementById('calc-subject-name').value = name;
+        }
+
+        function toggleUtsAvailability(adjustWeights = true) {
+            const hasUts = document.getElementById('calc-has-uts').checked;
+            const controls = document.getElementById('uts-input-controls');
+            const label = document.getElementById('calc-has-uts-label');
+            const wUtsSlider = document.getElementById('calc-w-uts');
+
+            if (hasUts) {
+                controls.classList.remove('opacity-40', 'pointer-events-none');
+                label.textContent = 'Sertakan UTS';
+                label.className = 'text-xs font-bold text-teal-800';
+                wUtsSlider.disabled = false;
+                if (adjustWeights && Number(wUtsSlider.value) === 0) {
+                    applyWeightPreset(30, 30, 40);
+                    return;
+                }
+            } else {
+                controls.classList.add('opacity-40', 'pointer-events-none');
+                label.textContent = 'Tanpa UTS';
+                label.className = 'text-xs font-bold text-muted';
+                wUtsSlider.disabled = true;
+                if (adjustWeights) {
+                    const currentTugas = Number(document.getElementById('calc-w-tugas').value);
+                    const newTugas = currentTugas > 0 ? Math.min(80, currentTugas + 15) : 50;
+                    applyWeightPreset(newTugas, 0, 100 - newTugas);
+                    return;
+                }
+            }
+            recalculateLive();
+        }
+
+        function renderTugasInputs() {
+            const container = document.getElementById('tugas-inputs-list');
+            container.innerHTML = currentTugasInputs.map((val, idx) => `
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-mono font-semibold text-muted w-16 shrink-0">Tugas ${idx + 1}</span>
+                    <input type="range" min="0" max="100" value="${val}" oninput="updateTugasValue(${idx}, this.value)" class="flex-1">
+                    <input type="number" min="0" max="100" value="${val}" oninput="updateTugasValue(${idx}, this.value)" class="w-16 px-2 py-1 rounded-lg bg-white border border-stone-300 text-right font-mono font-bold text-ink text-xs focus:outline-none focus:border-teal-700">
+                    ${currentTugasInputs.length > 1 ? `
+                        <button type="button" onclick="removeTugasRow(${idx})" class="p-1.5 rounded-lg text-muted hover:text-rose-700 hover:bg-rose-50 transition-all" title="Hapus baris">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    ` : '<div class="w-7"></div>'}
+                </div>
+            `).join('');
+            recalculateLive();
+        }
+
+        function addTugasRow() {
+            if (currentTugasInputs.length >= 10) {
+                showToast('Maksimal 10 nilai tugas per mata pelajaran.', 'warning');
+                return;
+            }
+            currentTugasInputs.push(80);
+            renderTugasInputs();
+        }
+
+        function removeTugasRow(index) {
+            if (currentTugasInputs.length <= 1) return;
+            currentTugasInputs.splice(index, 1);
+            renderTugasInputs();
+        }
+
+        function updateTugasValue(index, val) {
+            const clamped = Math.min(100, Math.max(0, Number(val) || 0));
+            currentTugasInputs[index] = clamped;
+            const rows = document.getElementById('tugas-inputs-list').children;
+            if (rows[index]) {
+                const inputs = rows[index].querySelectorAll('input');
+                inputs[0].value = clamped;
+                inputs[1].value = clamped;
+            }
+            recalculateLive();
+        }
+
+        function syncUtsFromRange() {
+            document.getElementById('calc-uts-num').value = document.getElementById('calc-uts-range').value;
+            recalculateLive();
+        }
+        function syncUtsFromNum() {
+            const val = Math.min(100, Math.max(0, Number(document.getElementById('calc-uts-num').value) || 0));
+            document.getElementById('calc-uts-range').value = val;
+            recalculateLive();
+        }
+
+        function setTargetQuick(val) {
+            document.getElementById('calc-target-num').value = val;
+            document.getElementById('calc-target-range').value = val;
+            recalculateLive();
+        }
+        function syncTargetFromRange() {
+            document.getElementById('calc-target-num').value = document.getElementById('calc-target-range').value;
+            recalculateLive();
+        }
+        function syncTargetFromNum() {
+            const val = Math.min(100, Math.max(0, Number(document.getElementById('calc-target-num').value) || 0));
+            document.getElementById('calc-target-range').value = val;
+            recalculateLive();
+        }
+
+        function applyWeightPreset(t, u, a) {
+            const hasUts = u > 0;
+            document.getElementById('calc-has-uts').checked = hasUts;
+            toggleUtsAvailability(false);
+
+            document.getElementById('calc-w-tugas').value = t;
+            document.getElementById('calc-w-uts').value = u;
+            document.getElementById('calc-w-uas').value = a;
+            recalculateLive();
+        }
+
+        function highlightActiveWeightPreset(wTugas, wUts, wUas) {
+            const currentKey = `${wTugas}-${wUts}-${wUas}`;
+            document.querySelectorAll('#weight-presets-grid .preset-btn').forEach(btn => {
+                if (btn.dataset.preset === currentKey) {
+                    btn.classList.add('preset-btn-active');
+                } else {
+                    btn.classList.remove('preset-btn-active');
+                }
+            });
+        }
+
+        function onWeightSliderChange(changedKey) {
+            const autoLock = document.getElementById('auto-lock-weights').checked;
+            const hasUts = document.getElementById('calc-has-uts').checked;
+
+            let wTugas = Number(document.getElementById('calc-w-tugas').value);
+            let wUts = hasUts ? Number(document.getElementById('calc-w-uts').value) : 0;
+            let wUas = Number(document.getElementById('calc-w-uas').value);
+
+            if (autoLock) {
+                if (!hasUts) {
+                    wUts = 0;
+                    if (changedKey === 'tugas') {
+                        wUas = Math.max(5, 100 - wTugas);
+                        wTugas = 100 - wUas;
+                    } else {
+                        wTugas = Math.max(0, 100 - wUas);
+                        wUas = 100 - wTugas;
+                    }
+                } else {
+                    if (changedKey === 'tugas' || changedKey === 'uts') {
+                        let remUas = 100 - (wTugas + wUts);
+                        if (remUas < 5) {
+                            remUas = 5;
+                            if (changedKey === 'tugas') {
+                                wUts = Math.max(0, 95 - wTugas);
+                            } else {
+                                wTugas = Math.max(0, 95 - wUts);
+                            }
+                        }
+                        wUas = remUas;
+                    } else if (changedKey === 'uas') {
+                        let rem = 100 - wUas;
+                        const currentSum = wTugas + wUts;
+                        if (currentSum > 0) {
+                            wTugas = Math.round((wTugas / currentSum) * rem / 5) * 5;
+                            wUts = rem - wTugas;
+                        } else {
+                            wTugas = Math.floor(rem / 10) * 5;
+                            wUts = rem - wTugas;
+                        }
+                    }
+                }
+
+                document.getElementById('calc-w-tugas').value = wTugas;
+                document.getElementById('calc-w-uts').value = wUts;
+                document.getElementById('calc-w-uas').value = wUas;
+            }
+
+            recalculateLive();
+        }
+
+        function triggerScore3DPop(el) {
+            el.classList.remove('number-pop-3d');
+            void el.offsetWidth;
+            el.classList.add('number-pop-3d');
+        }
+
+        function recalculateLive() {
+            const hasUts = document.getElementById('calc-has-uts').checked;
+            const uts = Number(document.getElementById('calc-uts-range').value);
+            const target = Number(document.getElementById('calc-target-range').value);
+            const wTugas = Number(document.getElementById('calc-w-tugas').value);
+            const wUts = hasUts ? Number(document.getElementById('calc-w-uts').value) : 0;
+            const wUas = Number(document.getElementById('calc-w-uas').value);
+
+            highlightActiveWeightPreset(wTugas, wUts, wUas);
+
+            document.getElementById('w-tugas-label').textContent = `${wTugas}%`;
+            document.getElementById('w-uts-label').textContent = `${wUts}%`;
+            document.getElementById('w-uas-label').textContent = `${wUas}%`;
+
+            const totalWeight = wTugas + wUts + wUas;
+            document.getElementById('bar-w-tugas').style.width = `${(wTugas / Math.max(100, totalWeight)) * 100}%`;
+            document.getElementById('bar-w-uts').style.width = `${(wUts / Math.max(100, totalWeight)) * 100}%`;
+            document.getElementById('bar-w-uas').style.width = `${(wUas / Math.max(100, totalWeight)) * 100}%`;
+
+            const weightBadge = document.getElementById('weight-total-badge');
+            const saveBtn = document.getElementById('btn-save-subject');
+
+            if (totalWeight !== 100) {
+                weightBadge.textContent = `Total: ${totalWeight}% (Harus 100%)`;
+                weightBadge.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold bg-rose-50 text-rose-800 border border-rose-200';
+                saveBtn.disabled = true;
+                saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                weightBadge.textContent = 'Total: 100%';
+                weightBadge.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            const metrics = calculateSubjectMetrics({
+                tugasList: currentTugasInputs,
+                hasUts,
+                uts,
+                target,
+                wTugas,
+                wUts,
+                wUas
+            });
+
+            document.getElementById('calc-tugas-avg').textContent = metrics.tugasAvg.toFixed(1);
+            document.getElementById('calc-standing-avg').textContent = metrics.standingAvg.toFixed(1);
+            document.getElementById('calc-secured-points').innerHTML = `${metrics.securedPoints.toFixed(1)} <span class="text-xs font-normal text-muted">/ ${metrics.completedWeight}</span>`;
+
+            const formulaEl = document.getElementById('calc-formula-breakdown');
+            let formulaLines = `
+                <div class="flex justify-between"><span>• Tugas (${metrics.tugasAvg.toFixed(1)} × ${wTugas}%)</span><span class="font-bold text-ink">${metrics.contribTugas.toFixed(2)}</span></div>
+            `;
+            if (hasUts && wUts > 0) {
+                formulaLines += `
+                    <div class="flex justify-between"><span>• UTS (${uts} × ${wUts}%)</span><span class="font-bold text-ink">${metrics.contribUts.toFixed(2)}</span></div>
+                `;
+            }
+            formulaLines += `
+                <div class="flex justify-between border-t border-stone-200 pt-1"><span>• Total Poin Terkumpul</span><span class="font-bold text-teal-800">${metrics.securedPoints.toFixed(2)}</span></div>
+                <div class="flex justify-between"><span>• Sisa ke Target (${target} - ${metrics.securedPoints.toFixed(2)})</span><span class="font-bold text-ink">${Math.max(0, metrics.neededPoints).toFixed(2)}</span></div>
+                <div class="flex justify-between border-t border-stone-200 pt-1 text-teal-900 font-bold"><span>• Min. UAS (${Math.max(0, metrics.neededPoints).toFixed(2)} ÷ ${wUas}%)</span><span>${wUas > 0 ? Math.max(0, metrics.requiredUas).toFixed(2) : '0.00'}</span></div>
+            `;
+            formulaEl.innerHTML = formulaLines;
+
+            const resUasEl = document.getElementById('calc-result-uas');
+            const resBarEl = document.getElementById('calc-result-bar');
+            const statusPill = document.getElementById('calc-status-pill');
+            const advisorBox = document.getElementById('calc-advisor-box');
+            const advisorText = document.getElementById('calc-advisor-text');
+
+            if (totalWeight !== 100) {
+                resUasEl.textContent = '--';
+                resUasEl.className = 'text-6xl sm:text-7xl font-extrabold font-mono tracking-tight score-3d-ink';
+                resBarEl.style.width = '0%';
+                statusPill.textContent = 'Bobot Belum 100%';
+                statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200';
+                advisorBox.className = 'layer-z-1 p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 space-y-1.5';
+                advisorText.textContent = `Jumlah persentase bobot saat ini adalah ${totalWeight}%. Sesuaikan slider bobot hingga totalnya tepat 100%.`;
+                return;
+            }
+
+            const prevVal = resUasEl.textContent;
+            let nextVal = '0.0';
+            resBarEl.style.width = `${Math.min(100, Math.max(0, metrics.requiredUas))}%`;
+
+            if (metrics.status === 'ACHIEVED') {
+                nextVal = '0.0';
+                resUasEl.className = 'text-6xl sm:text-7xl font-extrabold font-mono tracking-tight score-3d-emerald';
+                resBarEl.className = 'h-full rounded-full bg-emerald-600 transition-all duration-300';
+                statusPill.textContent = 'Target Sudah Aman';
+                statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+                advisorBox.className = 'layer-z-1 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1.5';
+                advisorText.textContent = `Selamat! Poin dari Tugas${hasUts ? ' & UTS' : ''} (${metrics.securedPoints.toFixed(1)}) sudah melampaui target rapor ${target}. Tetap kerjakan UAS sebaik mungkin agar nilai rapormu semakin tinggi.`;
+            } else if (metrics.status === 'SAFE') {
+                nextVal = metrics.requiredUas.toFixed(1);
+                resUasEl.className = 'text-6xl sm:text-7xl font-extrabold font-mono tracking-tight score-3d-emerald';
+                resBarEl.className = 'h-full rounded-full bg-emerald-600 transition-all duration-300';
+                statusPill.textContent = 'Posisi Aman';
+                statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+                advisorBox.className = 'layer-z-1 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1.5';
+                advisorText.textContent = `Target sangat realistis. Kamu cukup meraih nilai minimal ${nextVal} saat UAS untuk mengamankan target rapor ${target}.`;
+            } else if (metrics.status === 'EFFORT') {
+                nextVal = metrics.requiredUas.toFixed(1);
+                resUasEl.className = 'text-6xl sm:text-7xl font-extrabold font-mono tracking-tight score-3d-amber';
+                resBarEl.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
+                statusPill.textContent = 'Perlu Usaha Ekstra';
+                statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200';
+                advisorBox.className = 'layer-z-1 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1.5';
+                advisorText.textContent = `Kamu wajib meraih nilai minimal ${nextVal} saat UAS. Pelajari kisi-kisi ujian lebih awal agar target ${target} tercapai.`;
+            } else {
+                nextVal = metrics.requiredUas.toFixed(1);
+                resUasEl.className = 'text-6xl sm:text-7xl font-extrabold font-mono tracking-tight score-3d-rose';
+                resBarEl.className = 'h-full rounded-full bg-rose-600 transition-all duration-300';
+                statusPill.textContent = 'Melebihi Batas 100';
+                statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200';
+                advisorBox.className = 'layer-z-1 p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 space-y-1.5';
+
+                const shortfall = target - metrics.maxPossibleFinal;
+                const neededTugasAvg = wTugas > 0 ? (metrics.tugasAvg + (shortfall / (wTugas / 100))) : 999;
+                const neededUts = (hasUts && wUts > 0) ? (uts + (shortfall / (wUts / 100))) : 999;
+
+                let advice = `Meskipun nilai UAS kamu sempurna (100), nilai rapor maksimalmu mentok di ${metrics.maxPossibleFinal.toFixed(1)} (kurang ${shortfall.toFixed(1)} poin dari target ${target}). `;
+                if (neededTugasAvg <= 100) {
+                    advice += `Solusi: Minta tugas tambahan/remedial ke guru hingga rata-rata tugas naik menjadi ${neededTugasAvg.toFixed(1)} agar target tetap bisa dicapai.`;
+                } else if (neededUts <= 100) {
+                    advice += `Solusi: Ajukan remedial UTS hingga skor UTS naik menjadi ${neededUts.toFixed(1)}, atau perbaiki nilai tugas yang masih rendah.`;
+                } else {
+                    advice += `Solusi: Kamu perlu memperbaiki nilai Tugas sekaligus nilai UTS sebelum ujian akhir berlangsung.`;
+                }
+                advisorText.textContent = advice;
+            }
+
+            resUasEl.textContent = nextVal;
+            if (prevVal !== nextVal) {
+                triggerScore3DPop(resUasEl);
+            }
+        }
+
+        function saveCurrentSubject() {
+            const rawName = document.getElementById('calc-subject-name').value.trim();
+            const name = rawName || `Mata Pelajaran ${subjects.length + 1}`;
+            const hasUts = document.getElementById('calc-has-uts').checked;
+            const uts = Number(document.getElementById('calc-uts-range').value);
+            const target = Number(document.getElementById('calc-target-range').value);
+            const wTugas = Number(document.getElementById('calc-w-tugas').value);
+            const wUts = hasUts ? Number(document.getElementById('calc-w-uts').value) : 0;
+            const wUas = Number(document.getElementById('calc-w-uas').value);
+
+            if (wTugas + wUts + wUas !== 100) {
+                showToast('Total bobot harus tepat 100% sebelum menyimpan.', 'error');
+                return;
+            }
+
+            if (editingSubjectId) {
+                const idx = subjects.findIndex(s => s.id === editingSubjectId);
+                if (idx !== -1) {
+                    subjects[idx] = {
+                        ...subjects[idx],
+                        name,
+                        tugasList: [...currentTugasInputs],
+                        hasUts,
+                        uts,
+                        target,
+                        wTugas,
+                        wUts,
+                        wUas
+                    };
+                }
+                showToast(`Perubahan pada "${name}" disimpan!`, 'success');
+            } else {
+                subjects.push({
+                    id: 'sub-' + Date.now(),
+                    name,
+                    tugasList: [...currentTugasInputs],
+                    hasUts,
+                    uts,
+                    target,
+                    wTugas,
+                    wUts,
+                    wUas
+                });
+                showToast(`"${name}" ditambahkan ke Daftar Nilai!`, 'success');
+            }
+
+            saveSubjectsToStorage();
+            switchView('dashboard');
+        }
+
+        /* =========================================================================
+           7. DASHBOARD RENDERER
+        ========================================================================= */
+        function renderDashboard() {
+            const emptyEl = document.getElementById('dashboard-empty-state');
+            const populatedEl = document.getElementById('dashboard-populated-content');
+            const clearAllBtn = document.getElementById('btn-clear-all');
+
+            if (subjects.length === 0) {
+                emptyEl.classList.remove('hidden');
+                populatedEl.classList.add('hidden');
+                clearAllBtn.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            populatedEl.classList.remove('hidden');
+            clearAllBtn.classList.remove('hidden');
+
+            const gridEl = document.getElementById('dashboard-subjects-grid');
+            const chartEl = document.getElementById('dashboard-chart-container');
+            document.getElementById('subject-total-label').textContent = `${subjects.length} Mata Pelajaran`;
+
+            let totalStanding = 0;
+            let totalReqUas = 0;
+            let totalTarget = 0;
+            let safeCount = 0;
+            let effortCount = 0;
+            let criticalCount = 0;
+
+            let cardsHtml = '';
+            let chartHtml = '';
+
+            subjects.forEach(sub => {
+                const m = calculateSubjectMetrics(sub);
+                totalStanding += m.standingAvg;
+                totalReqUas += Math.max(0, m.requiredUas);
+                totalTarget += sub.target;
+
+                if (m.status === 'SAFE' || m.status === 'ACHIEVED') safeCount++;
+                else if (m.status === 'EFFORT') effortCount++;
+                else criticalCount++;
+
+                const badgeStyles = {
+                    emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                    amber: 'bg-amber-50 text-amber-800 border-amber-200',
+                    rose: 'bg-rose-50 text-rose-800 border-rose-200'
+                };
+
+                const score3dClasses = {
+                    emerald: 'score-3d-emerald',
+                    amber: 'score-3d-amber',
+                    rose: 'score-3d-rose'
+                };
+
+                const displayReqUas = m.requiredUas <= 0 ? '0.0' : m.requiredUas.toFixed(1);
+                const securedPct = Math.min(100, Math.max(0, m.securedPoints));
+                const targetPct = Math.min(100, Math.max(0, sub.target));
+
+                cardsHtml += `
+                    <div class="tactile-card tactile-card-hover rounded-3xl p-6 flex flex-col justify-between space-y-5">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-[11px] font-mono text-muted">Bobot ${m.wTugas}/${m.effectiveWUts}/${m.wUas}%</span>
+                                    <h4 class="text-lg font-extrabold text-ink mt-0.5">${escapeHtml(sub.name)}</h4>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeStyles[m.colorClass]}">
+                                    ${m.statusLabel}
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 mt-5 p-3 rounded-2xl bg-[#FAF9F6] border border-stone-200/80 text-center">
+                                <div>
+                                    <p class="text-[10px] font-semibold text-muted">Tugas</p>
+                                    <p class="text-sm font-extrabold font-mono text-ink">${m.tugasAvg.toFixed(1)}</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-semibold text-muted">UTS</p>
+                                    <p class="text-sm font-extrabold font-mono text-ink">${m.hasUts ? m.effectiveUts : '-'}</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-semibold text-muted">Target</p>
+                                    <p class="text-sm font-extrabold font-mono text-teal-800">${sub.target}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="flex items-baseline justify-between pt-2 border-t border-stone-200/80">
+                                <span class="text-xs font-semibold text-muted">Minimal Nilai UAS:</span>
+                                <span class="text-3xl font-extrabold font-mono ${score3dClasses[m.colorClass]}">${displayReqUas}</span>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button onclick="editSubjectInCalculator('${sub.id}')" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-stone-100 hover:bg-stone-200 text-ink transition-all">
+                                    Edit & Rincian
+                                </button>
+                                <button onclick="promptDeleteSubject('${sub.id}', '${escapeHtml(sub.name)}')" class="p-2.5 rounded-xl bg-stone-100 hover:bg-rose-50 text-muted hover:text-rose-700 transition-all" title="Hapus Mapel">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                chartHtml += `
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-ink">${escapeHtml(sub.name)}</span>
+                            <div class="font-mono text-[11px] space-x-3">
+                                <span class="text-teal-800 font-bold">Poin Terkumpul: ${m.securedPoints.toFixed(1)}</span>
+                                <span class="text-muted">Target: ${sub.target}</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-3.5 rounded-full bg-stone-100 border border-stone-200 relative overflow-hidden">
+                            <div class="absolute top-0 bottom-0 w-0.5 bg-ink z-20" style="left: ${targetPct}%;" title="Target Rapor: ${sub.target}"></div>
+                            <div class="h-full bg-stone-200/80 absolute top-0 left-0" style="width: ${targetPct}%;"></div>
+                            <div class="h-full rounded-full bg-teal-700 relative z-10 transition-all duration-500" style="width: ${securedPct}%;"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            gridEl.innerHTML = cardsHtml;
+            chartEl.innerHTML = chartHtml;
+
+            const count = subjects.length;
+            document.getElementById('kpi-standing-avg').textContent = (totalStanding / count).toFixed(1);
+            document.getElementById('kpi-uas-avg').textContent = (totalReqUas / count).toFixed(1);
+            document.getElementById('kpi-target-rapor-sub').textContent = `Untuk mencapai rata-rata target rapor ${(totalTarget / count).toFixed(1)}`;
+            document.getElementById('kpi-safe-count').textContent = `${safeCount} Aman`;
+            document.getElementById('kpi-effort-count').textContent = `${effortCount} Usaha Ekstra`;
+            document.getElementById('kpi-critical-count').textContent = `${criticalCount} Kritis`;
+        }
+
+        /* =========================================================================
+           8. MODAL HAPUS & TOAST NOTIFICATION
+        ========================================================================= */
+        function promptDeleteSubject(id, name) {
+            subjectToDeleteId = id;
+            document.getElementById('delete-modal-title').textContent = 'Hapus Mata Pelajaran?';
+            document.getElementById('delete-modal-desc').textContent = `Apakah kamu yakin ingin menghapus "${name}" dari daftar nilaimu?`;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('confirm-delete-btn').onclick = () => {
+                subjects = subjects.filter(s => s.id !== subjectToDeleteId);
+                saveSubjectsToStorage();
+                renderDashboard();
+                renderReportTable();
+                closeDeleteModal();
+                showToast(`"${name}" telah dihapus.`, 'info');
+            };
+        }
+
+        function promptClearAllSubjects() {
+            document.getElementById('delete-modal-title').textContent = 'Hapus Semua Data?';
+            document.getElementById('delete-modal-desc').textContent = 'Seluruh daftar mata pelajaran yang tersimpan akan dihapus.';
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('confirm-delete-btn').onclick = () => {
+                subjects = [];
+                saveSubjectsToStorage();
+                renderDashboard();
+                renderReportTable();
+                closeDeleteModal();
+                showToast('Semua data nilai berhasil dihapus.', 'info');
+            };
+        }
+
+        function closeDeleteModal() {
+            const modal = document.getElementById('delete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            subjectToDeleteId = null;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'border-emerald-300 bg-white text-emerald-900',
+                info: 'border-stone-300 bg-white text-ink',
+                warning: 'border-amber-300 bg-white text-amber-900',
+                error: 'border-rose-300 bg-white text-rose-900'
+            };
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-current"></span>
+                <span>${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        /* =========================================================================
+           9. SIMULASI RAPOR & WHAT-IF SIMULATOR
+        ========================================================================= */
+        function renderReportTable() {
+            const emptyEl = document.getElementById('report-empty-state');
+            const populatedEl = document.getElementById('report-populated-content');
+            const actionsEl = document.getElementById('report-action-buttons');
+
+            if (subjects.length === 0) {
+                emptyEl.classList.remove('hidden');
+                populatedEl.classList.add('hidden');
+                actionsEl.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            populatedEl.classList.remove('hidden');
+            actionsEl.classList.remove('hidden');
+
+            const tbody = document.getElementById('report-table-body');
+            const assumedUas = Number(document.getElementById('whatif-uas-slider').value);
+            document.getElementById('whatif-uas-display').textContent = assumedUas;
+
+            let sumPredicted = 0;
+            let passedCount = 0;
+
+            tbody.innerHTML = subjects.map(sub => {
+                const m = calculateSubjectMetrics(sub);
+                const predictedFinal = m.securedPoints + (assumedUas * (m.wUas / 100));
+                sumPredicted += predictedFinal;
+                const isPassed = predictedFinal >= sub.target;
+                if (isPassed) passedCount++;
+
+                return `
+                    <tr class="hover:bg-[#FAF9F6] transition-colors">
+                        <td class="py-4 px-6 font-extrabold text-ink">${escapeHtml(sub.name)}</td>
+                        <td class="py-4 px-4 font-mono text-xs text-muted">${m.wTugas}% / ${m.effectiveWUts}% / ${m.wUas}%</td>
+                        <td class="py-4 px-4 text-right font-mono text-ink">${m.tugasAvg.toFixed(1)}</td>
+                        <td class="py-4 px-4 text-right font-mono text-ink">${m.hasUts ? m.effectiveUts : '-'}</td>
+                        <td class="py-4 px-4 text-right font-mono font-bold text-teal-800">${sub.target}</td>
+                        <td class="py-4 px-4 text-right font-mono font-bold ${m.requiredUas > 100 ? 'text-rose-700' : 'text-amber-800'}">
+                            ${m.requiredUas <= 0 ? '0.0' : m.requiredUas.toFixed(1)}
+                        </td>
+                        <td class="py-4 px-4 text-right font-mono font-extrabold text-base ${isPassed ? 'text-emerald-700' : 'text-rose-700'}">
+                            ${predictedFinal.toFixed(1)}
+                        </td>
+                        <td class="py-4 px-6 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${isPassed ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-800 border-rose-200'}">
+                                ${isPassed ? 'Lulus Target' : 'Belum Tercapai'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const avgGpa = sumPredicted / subjects.length;
+            const gpaEl = document.getElementById('whatif-final-gpa');
+            gpaEl.textContent = avgGpa.toFixed(1);
+            gpaEl.className = `text-3xl sm:text-4xl font-extrabold font-mono mt-1 ${passedCount === subjects.length ? 'score-3d-emerald' : 'score-3d-ink'}`;
+            document.getElementById('whatif-passed-count').textContent = `${passedCount}/${subjects.length}`;
+        }
+
+        function copyReportSummary() {
+            if (subjects.length === 0) return;
+            let text = 'RINGKASAN TARGET NILAI UAS & RAPOR (GradePulse)\n==============================================\n';
+            subjects.forEach((sub, i) => {
+                const m = calculateSubjectMetrics(sub);
+                const req = m.requiredUas <= 0 ? '0.0 (Aman)' : m.requiredUas.toFixed(1);
+                text += `${i + 1}. ${sub.name} | Target: ${sub.target} | Min. UAS: ${req}\n`;
+            });
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Ringkasan target nilai disalin ke clipboard!', 'success');
+                }).catch(() => fallbackCopyText(text));
+            } else {
+                fallbackCopyText(text);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+            showToast('Ringkasan target nilai disalin ke clipboard!', 'success');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /* =========================================================================
+           10. INISIALISASI APLIKASI
+        ========================================================================= */
+        window.onload = function () {
+            loadSubjects();
+            updateMiniDemo();
+            renderTugasInputs();
+            renderDashboard();
+            renderReportTable();
+
+            attachSpatialTilt('hero-spatial-card', 5);
+            attachSpatialTilt('calc-spatial-card', 4);
+        };
+    </script>
+</body>
+</html>
