@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RondaKita — Sistem Jadwal Ronda &amp; Pos Kamling</title>
+    <meta name="description" content="Aplikasi manajemen jadwal ronda kampung dan pos kamling dengan pembagian otomatis maupun manual, data warga, buku log piket, salin WhatsApp, dan cetak poster resmi.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M32 13L15 20.5V33c0 10.8 7.2 20.8 17 23.5 9.8-2.7 17-12.7 17-23.5V20.5L32 13z' fill='none' stroke='%23EA580C' stroke-width='3.8' stroke-linejoin='round'/%3E%3Cpath d='M25 33l5 5 10-11' fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Konfigurasi Tailwind Custom (Civic Slate & Midnight Navy Theme) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        canvas: '#EEF2F6',
+                        panel: '#FFFFFF',
+                        navy: '#0F172A',
+                        slateink: '#1E293B',
+                        subink: '#64748B',
+                        line: '#DCE3EC',
+                        civic: '#C2410C',
+                        cobalt: '#1D4ED8',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =========================================================================
+           ARCHITECTURAL CIVIC WORKSPACE & SCULPTED 3D TYPOGRAPHY SYSTEM
+        ========================================================================= */
+        body {
+            background-color: #EEF2F6;
+            color: #0F172A;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Latar grid arsitektural halus (berbeda dari dot paper sebelumnya) */
+        .bg-civic-grid {
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.11) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E2E8F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94A3B8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748B;
+        }
+
+        /* Architectural Panel Card */
+        .civic-panel {
+            background: #FFFFFF;
+            border: 1px solid #DCE3EC;
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, 0.04),
+                0 10px 26px -10px rgba(15, 23, 42, 0.08);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.2s ease;
+        }
+
+        .civic-panel-hover:hover {
+            transform: translateY(-2px);
+            border-color: #CBD5E1;
+            box-shadow:
+                0 4px 8px rgba(15, 23, 42, 0.05),
+                0 18px 34px -12px rgba(15, 23, 42, 0.12);
+        }
+
+        /* =========================================================================
+           3D SCULPTED TYPOGRAPHY & EMERGING 3D LETTERING (STANDAR USER)
+        ========================================================================= */
+        .title-3d-navy {
+            color: #0F172A;
+            text-shadow:
+                0 1px 0 #CBD5E1,
+                0 2px 0 #94A3B8,
+                0 3px 0 #64748B,
+                0 10px 20px rgba(15, 23, 42, 0.14);
+        }
+
+        .title-3d-civic {
+            color: #C2410C;
+            text-shadow:
+                0 1px 0 #FFEDD5,
+                0 2px 0 #FED7AA,
+                0 3px 0 #FDBA74,
+                0 10px 20px rgba(194, 65, 12, 0.16);
+        }
+
+        .metric-3d-navy {
+            color: #0F172A;
+            text-shadow:
+                0 1px 0 #E2E8F0,
+                0 2px 0 #CBD5E1,
+                0 3px 0 #94A3B8,
+                0 8px 16px rgba(15, 23, 42, 0.13);
+        }
+
+        .metric-3d-civic {
+            color: #C2410C;
+            text-shadow:
+                0 1px 0 #FFEDD5,
+                0 2px 0 #FED7AA,
+                0 3px 0 #FDBA74,
+                0 8px 16px rgba(194, 65, 12, 0.15);
+        }
+
+        .metric-3d-cobalt {
+            color: #1D4ED8;
+            text-shadow:
+                0 1px 0 #DBEAFE,
+                0 2px 0 #BFDBFE,
+                0 3px 0 #93C5FD,
+                0 8px 16px rgba(29, 78, 216, 0.15);
+        }
+
+        /* Animasi Huruf & Kata Muncul dari Kedalaman 3D */
+        .word-emerge-3d {
+            display: inline-block;
+            opacity: 0;
+            transform-origin: bottom center;
+            animation: civicEmerge3D 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes civicEmerge3D {
+            0% {
+                opacity: 0;
+                transform: perspective(750px) rotateX(-35deg) translateY(15px) translateZ(-20px);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(750px) rotateX(0deg) translateY(0px) translateZ(0px);
+            }
+        }
+
+        /* 3D Spatial Depth Board */
+        .depth-stage {
+            perspective: 1100px;
+        }
+
+        .depth-board {
+            transform-style: preserve-3d;
+            transition: transform 0.2s ease-out, box-shadow 0.25s ease;
+            will-change: transform;
+        }
+
+        .z-plane-1 { transform: translateZ(12px); }
+        .z-plane-2 { transform: translateZ(24px); }
+        .z-plane-3 { transform: translateZ(36px); }
+
+        /* Tactile Civic Buttons */
+        .btn-navy {
+            background: #0F172A;
+            color: #FFFFFF;
+            box-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.14) inset,
+                0 3px 0 #020617,
+                0 8px 16px rgba(15, 23, 42, 0.18);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease;
+        }
+        .btn-navy:hover {
+            background: #1E293B;
+            transform: translateY(-1px);
+        }
+        .btn-navy:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #020617, 0 3px 8px rgba(15, 23, 42, 0.14);
+        }
+
+        .btn-civic {
+            background: #C2410C;
+            color: #FFFFFF;
+            box-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.2) inset,
+                0 3px 0 #7C2D12,
+                0 8px 16px rgba(194, 65, 12, 0.22);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease;
+        }
+        .btn-civic:hover {
+            background: #9A3412;
+            transform: translateY(-1px);
+        }
+        .btn-civic:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #7C2D12, 0 3px 8px rgba(194, 65, 12, 0.18);
+        }
+
+        /* Sidebar Active Item */
+        .sidebar-link-active {
+            background: #0F172A !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.25);
+        }
+        .sidebar-link-active .step-pill {
+            background: #C2410C !important;
+            color: #FFFFFF !important;
+            border-color: transparent !important;
+        }
+        .sidebar-link-active .count-pill {
+            background: rgba(255, 255, 255, 0.16) !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Section Reveal */
+        .panel-view {
+            animation: slideReveal 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideReveal {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Print Mode: Poster Resmi Pos Kamling */
+        @media print {
+            body {
+                background: #FFFFFF !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            #main-shell {
+                padding-left: 0 !important;
+            }
+            .civic-panel {
+                box-shadow: none !important;
+                border: 1px solid #94A3B8 !important;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-canvas bg-civic-grid text-navy selection:bg-civic selection:text-white">
+
+    <!-- =======================================================================
+         MOBILE TOP HEADER (Hanya tampil di layar kecil < lg)
+    ======================================================================== -->
+    <header class="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-line px-4 py-3 no-print">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-navy text-white flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="mobile-camp-title" class="text-sm font-extrabold text-navy truncate">RondaKita</h1>
+                    <p id="mobile-rtrw-sub" class="text-[11px] font-mono text-subink truncate">Administrasi Pos Kamling</p>
+                </div>
+            </div>
+            <button type="button" onclick="switchView('schedule')" class="px-3 py-2 rounded-xl text-xs font-bold btn-civic shrink-0">
+                Jadwal Ronda
+            </button>
+        </div>
+
+        <!-- Mobile Horizontal Step Switcher -->
+        <div class="grid grid-cols-4 gap-1.5 mt-3 pt-2.5 border-t border-slate-100">
+            <button type="button" onclick="switchView('setup')" id="mob-nav-setup" class="mob-nav-btn py-2 px-1.5 rounded-xl text-[11px] font-bold bg-navy text-white text-center truncate">
+                1. Kampung
+            </button>
+            <button type="button" onclick="switchView('members')" id="mob-nav-members" class="mob-nav-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-subink text-center truncate">
+                2. Warga (<span id="mob-count-members">0</span>)
+            </button>
+            <button type="button" onclick="switchView('schedule')" id="mob-nav-schedule" class="mob-nav-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-subink text-center truncate">
+                3. Jadwal (<span id="mob-count-assigned">0</span>)
+            </button>
+            <button type="button" onclick="switchView('logs')" id="mob-nav-logs" class="mob-nav-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-subink text-center truncate">
+                4. Log (<span id="mob-count-logs">0</span>)
+            </button>
+        </div>
+    </header>
+
+    <!-- =======================================================================
+         DESKTOP LEFT SIDEBAR RAIL (Arsitektur Navigasi Baru & Terstruktur)
+    ======================================================================== -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 lg:left-0 bg-white border-r border-line z-30 no-print">
+
+        <!-- Brand & Wilayah Header -->
+        <div class="p-6 border-b border-line">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-navy text-white flex items-center justify-center shadow-md shrink-0">
+                    <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-civic block">Sistem Siskamling</span>
+                    <span id="side-camp-title" class="text-base font-extrabold text-navy block truncate">RondaKita</span>
+                </div>
+            </div>
+
+            <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-subink">Wilayah RT/RW:</span>
+                    <span id="side-rtrw-badge" class="font-mono font-bold text-navy">Belum diisi</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-subink">Pos Kamling:</span>
+                    <span id="side-pos-badge" class="font-semibold text-slateink truncate max-w-[130px]">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Langkah Kerja -->
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+            <p class="px-3 text-[10px] font-mono font-bold uppercase tracking-widest text-subink mb-2">Alur Pengaturan</p>
+
+            <button type="button" onclick="switchView('setup')" id="side-nav-setup" class="side-nav-btn sidebar-link-active w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-left transition-all">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="step-pill w-6 h-6 rounded-lg bg-slate-100 border border-slate-200 text-xs font-mono font-extrabold flex items-center justify-center shrink-0">1</span>
+                    <div class="min-w-0">
+                        <span class="text-xs font-extrabold block truncate">Identitas Kampung</span>
+                        <span class="text-[10px] opacity-75 block truncate">Nama wilayah &amp; jam jaga</span>
+                    </div>
+                </div>
+            </button>
+
+            <button type="button" onclick="switchView('members')" id="side-nav-members" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-left text-slateink hover:bg-slate-100 transition-all">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="step-pill w-6 h-6 rounded-lg bg-slate-100 border border-slate-200 text-xs font-mono font-extrabold text-navy flex items-center justify-center shrink-0">2</span>
+                    <div class="min-w-0">
+                        <span class="text-xs font-extrabold block truncate">Data Warga Ronda</span>
+                        <span class="text-[10px] text-subink block truncate">Anggota, Danru &amp; izin</span>
+                    </div>
+                </div>
+                <span id="side-count-members" class="count-pill px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-100 text-navy">0</span>
+            </button>
+
+            <button type="button" onclick="switchView('schedule')" id="side-nav-schedule" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-left text-slateink hover:bg-slate-100 transition-all">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="step-pill w-6 h-6 rounded-lg bg-slate-100 border border-slate-200 text-xs font-mono font-extrabold text-navy flex items-center justify-center shrink-0">3</span>
+                    <div class="min-w-0">
+                        <span class="text-xs font-extrabold block truncate">Jadwal Mingguan</span>
+                        <span class="text-[10px] text-subink block truncate">Bagi otomatis &amp; manual</span>
+                    </div>
+                </div>
+                <span id="side-count-assigned" class="count-pill px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-100 text-navy">0</span>
+            </button>
+
+            <button type="button" onclick="switchView('logs')" id="side-nav-logs" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-left text-slateink hover:bg-slate-100 transition-all">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="step-pill w-6 h-6 rounded-lg bg-slate-100 border border-slate-200 text-xs font-mono font-extrabold text-navy flex items-center justify-center shrink-0">4</span>
+                    <div class="min-w-0">
+                        <span class="text-xs font-extrabold block truncate">Buku Log Piket</span>
+                        <span class="text-[10px] text-subink block truncate">Absensi &amp; laporan malam</span>
+                    </div>
+                </div>
+                <span id="side-count-logs" class="count-pill px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-100 text-navy">0</span>
+            </button>
+        </nav>
+
+        <!-- Sidebar Bottom Quick Export -->
+        <div class="p-4 border-t border-line space-y-2 bg-slate-50/70">
+            <button type="button" onclick="copyScheduleToWhatsApp()" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-navy border border-slate-200 transition-colors flex items-center justify-center gap-2">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <span>Salin Jadwal ke WA</span>
+            </button>
+            <button type="button" onclick="prepareAndPrintPoster()" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold btn-navy flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                <span>Cetak Poster Pos Ronda</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- =======================================================================
+         MAIN CONTENT SHELL
+    ======================================================================== -->
+    <div id="main-shell" class="lg:pl-72 min-h-screen flex flex-col">
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10 py-8 pb-20">
+
+            <!-- ===============================================================
+                 VIEW 1: IDENTITAS KAMPUNG & PAPAN POS KAMLING 3D
+            ================================================================ -->
+            <section id="view-setup" class="panel-view space-y-8">
+
+                <!-- Header Banner dengan Sculpted 3D Typography -->
+                <div class="civic-panel rounded-3xl p-6 sm:p-9 lg:p-10">
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
+
+                        <div class="xl:col-span-7 space-y-4">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-orange-50 border border-orange-200/90 text-civic text-xs font-bold">
+                                <span class="w-2 h-2 rounded-full bg-civic"></span>
+                                <span>Langkah 1 dari 4 • Pengaturan Wilayah</span>
+                            </div>
+
+                            <h1 class="text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-tight leading-[1.15]">
+                                <span class="word-emerge-3d title-3d-navy" style="animation-delay: 0.03s;">Sistem</span>
+                                <span class="word-emerge-3d title-3d-navy" style="animation-delay: 0.09s;">Jadwal</span>
+                                <span class="word-emerge-3d title-3d-civic" style="animation-delay: 0.15s;">Ronda</span>
+                                <span class="word-emerge-3d title-3d-civic" style="animation-delay: 0.21s;">Kampung</span>
+                            </h1>
+
+                            <p class="text-subink text-sm sm:text-base leading-relaxed max-w-xl">
+                                Mulai dari lembar bersih tanpa data contoh. Masukkan nama kampung, RT/RW, dan jam jaga di bawah ini, lalu tambahkan daftar warga untuk menyusun jadwal piket malam secara otomatis maupun manual.
+                            </p>
+
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                                <button type="button" onclick="saveAndGoToMembers()" class="px-5 py-3 rounded-xl text-xs sm:text-sm font-bold btn-civic flex items-center gap-2">
+                                    <span>Lanjut ke Data Warga</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                    </svg>
+                                </button>
+                                <button type="button" onclick="switchView('schedule')" class="px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200/80 text-navy border border-slate-200 transition-colors">
+                                    Lihat Papan Jadwal
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Kartu Identitas Pos Kamling 3D Berlapis -->
+                        <div class="xl:col-span-5 depth-stage">
+                            <div id="pos-3d-board" class="depth-board rounded-3xl bg-navy text-white p-6 shadow-2xl border border-slate-800 space-y-5">
+                                <div class="z-plane-1 flex items-start justify-between gap-2 border-b border-slate-800 pb-4">
+                                    <div>
+                                        <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-orange-400">Kartu Identitas Pos</span>
+                                        <h2 id="card-pos-name" class="text-lg font-extrabold text-white mt-0.5">Pos Kamling Lingkungan</h2>
+                                        <p id="card-camp-name" class="text-xs text-slate-400 mt-0.5">Nama kampung belum diisi</p>
+                                    </div>
+                                    <span id="card-periode-pill" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-mono font-bold text-orange-300 shrink-0">
+                                        Periode Aktif
+                                    </span>
+                                </div>
+
+                                <div class="z-plane-2 grid grid-cols-2 gap-3 text-xs bg-slate-900/90 p-3.5 rounded-2xl border border-slate-800">
+                                    <div>
+                                        <span class="text-[10px] text-slate-400 block">RT / RW</span>
+                                        <span id="card-rtrw" class="font-mono font-bold text-white">-</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] text-slate-400 block">Jam Jaga</span>
+                                        <span id="card-jam" class="font-mono font-bold text-orange-300">22:00 – 04:00 WIB</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] text-slate-400 block">Ketua RT / Koordinator</span>
+                                        <span id="card-koordinator" class="font-semibold text-white truncate block">-</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] text-slate-400 block">Kontak Darurat</span>
+                                        <span id="card-darurat" class="font-mono font-semibold text-white truncate block">-</span>
+                                    </div>
+                                </div>
+
+                                <div class="z-plane-3 grid grid-cols-3 gap-2.5 text-center">
+                                    <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                                        <span id="card-stat-warga" class="text-xl font-extrabold font-mono text-white block">0</span>
+                                        <span class="text-[10px] text-slate-400 uppercase font-bold">Warga</span>
+                                    </div>
+                                    <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                                        <span id="card-stat-days" class="text-xl font-extrabold font-mono text-orange-400 block">7</span>
+                                        <span class="text-[10px] text-slate-400 uppercase font-bold">Hari Aktif</span>
+                                    </div>
+                                    <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                                        <span id="card-stat-slots" class="text-xl font-extrabold font-mono text-emerald-400 block">0</span>
+                                        <span class="text-[10px] text-slate-400 uppercase font-bold">Terjadwal</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Form Isian Identitas Kampung -->
+                <div class="civic-panel rounded-3xl p-6 sm:p-8 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-4">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-navy">Formulir Identitas Kampung &amp; Pos Ronda</h2>
+                            <p class="text-xs text-subink mt-0.5">Isi sesuai data wilayahmu. Informasi ini otomatis tercantum pada jadwal, pesan WhatsApp, dan cetakan poster.</p>
+                        </div>
+                    </div>
+
+                    <form id="camp-form" onsubmit="handleSaveCampConfig(event)" class="space-y-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Nama Kampung / Perumahan <span class="text-rose-600">*</span></label>
+                                <input type="text" id="cfg-kampung" required placeholder="Contoh: Kampung Babakan" oninput="syncCampInfoLive()" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-bold text-navy transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">RT / RW</label>
+                                <input type="text" id="cfg-rtrw" placeholder="Contoh: RT 003 / RW 005" oninput="syncCampInfoLive()" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-semibold text-navy transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Kelurahan / Desa &amp; Kecamatan</label>
+                                <input type="text" id="cfg-desa" placeholder="Contoh: Kel. Cibodas, Kec. Cibodas" oninput="syncCampInfoLive()" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-semibold text-navy transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Nama Pos Kamling</label>
+                                <input type="text" id="cfg-pos" placeholder="Contoh: Pos Kamling Garuda" oninput="syncCampInfoLive()" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-semibold text-navy transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Jam Jaga Ronda</label>
+                                <input type="text" id="cfg-jam" value="22:00 – 04:00 WIB" oninput="syncCampInfoLive()" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-mono font-semibold text-navy transition-all">
+                                <div class="flex flex-wrap gap-1.5 mt-1.5">
+                                    <button type="button" onclick="setQuickJam('22:00 – 04:00 WIB')" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 hover:bg-slate-200 text-slateink">22:00–04:00</button>
+                                    <button type="button" onclick="setQuickJam('23:00 – 04:30 WIB')" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 hover:bg-slate-200 text-slateink">23:00–04:30</button>
+                                    <button type="button" onclick="setQuickJam('21:00 – 03:00 WIB')" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 hover:bg-slate-200 text-slateink">21:00–03:00</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Periode Jadwal</label>
+                                <input type="text" id="cfg-periode" placeholder="Contoh: Desember 2026" oninput="syncCampInfoLive()" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-semibold text-navy transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Ketua RT / Koordinator</label>
+                                <input type="text" id="cfg-koordinator" placeholder="Contoh: Bpk. Hendra Wijaya" oninput="syncCampInfoLive()" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-semibold text-navy transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Nomor Darurat Pos / RT</label>
+                                <input type="text" id="cfg-darurat" placeholder="Contoh: 0812-9876-5432" oninput="syncCampInfoLive()" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-mono font-semibold text-navy transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Tata Tertib Utama Pos</label>
+                                <input type="text" id="cfg-aturan" placeholder="Contoh: Wajib lapor Danru jika berhalangan" oninput="syncCampInfoLive()" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-semibold text-navy transition-all">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-line">
+                            <button type="submit" class="px-5 py-3 rounded-xl text-xs sm:text-sm font-bold btn-navy">
+                                Simpan Identitas
+                            </button>
+                            <button type="button" onclick="saveAndGoToMembers()" class="px-5 py-3 rounded-xl text-xs sm:text-sm font-bold btn-civic flex items-center gap-2">
+                                <span>Simpan &amp; Tambah Data Warga</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 VIEW 2: MANAJEMEN DATA WARGA (ANGGOTA RONDA)
+            ================================================================ -->
+            <section id="view-members" class="panel-view hidden space-y-6">
+
+                <!-- Header Page -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-civic">Langkah 2 dari 4</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy tracking-tight title-3d-navy">Data Warga &amp; Anggota Ronda</h2>
+                        <p class="text-xs sm:text-sm text-subink mt-0.5">Tambahkan warga satu per satu atau tempel daftar nama sekaligus, atur Komandan Regu, dan tandai warga yang sedang izin.</p>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="openBulkAddModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-navy border border-slate-300 transition-colors">
+                            + Tambah Banyak Nama
+                        </button>
+                        <button type="button" onclick="switchView('schedule')" class="px-4 py-2.5 rounded-xl text-xs font-bold btn-civic flex items-center gap-1.5">
+                            <span>Susun Jadwal</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Statistik Warga -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="civic-panel rounded-2xl p-4">
+                        <span class="text-[11px] font-bold text-subink block">Total Warga</span>
+                        <span id="stat-mem-total" class="text-2xl font-extrabold font-mono metric-3d-navy">0</span>
+                    </div>
+                    <div class="civic-panel rounded-2xl p-4">
+                        <span class="text-[11px] font-bold text-subink block">Komandan Regu</span>
+                        <span id="stat-mem-danru" class="text-2xl font-extrabold font-mono metric-3d-civic">0</span>
+                    </div>
+                    <div class="civic-panel rounded-2xl p-4">
+                        <span class="text-[11px] font-bold text-subink block">Siap Dijadwalkan</span>
+                        <span id="stat-mem-active" class="text-2xl font-extrabold font-mono metric-3d-cobalt">0</span>
+                    </div>
+                    <div class="civic-panel rounded-2xl p-4">
+                        <span class="text-[11px] font-bold text-subink block">Izin / Nonaktif</span>
+                        <span id="stat-mem-inactive" class="text-2xl font-extrabold font-mono text-slate-400">0</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                    <!-- Form Tambah / Edit Warga (5 Kolom) -->
+                    <div class="lg:col-span-5 civic-panel rounded-3xl p-6 space-y-4 lg:sticky lg:top-6">
+                        <div class="flex items-center justify-between border-b border-line pb-3">
+                            <h3 id="member-form-heading" class="text-base font-extrabold text-navy">Tambah Warga Baru</h3>
+                            <button type="button" id="btn-cancel-member-edit" onclick="resetMemberForm()" class="hidden text-xs font-bold text-rose-600 hover:underline">
+                                Batal Edit
+                            </button>
+                        </div>
+
+                        <form id="member-form" onsubmit="handleMemberFormSubmit(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Nama Lengkap Warga <span class="text-rose-600">*</span></label>
+                                <input type="text" id="mem-name" required placeholder="Contoh: Bpk. Rahmat Hidayat" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-bold text-navy">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Blok / No. Rumah</label>
+                                    <input type="text" id="mem-house" placeholder="Contoh: Blok B No. 12" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-semibold text-navy">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">No. WhatsApp</label>
+                                    <input type="text" id="mem-phone" placeholder="Contoh: 0812xxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-mono font-semibold text-navy">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Peran Tugas</label>
+                                    <select id="mem-role" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-bold text-navy">
+                                        <option value="Anggota">Anggota Ronda</option>
+                                        <option value="Danru">Komandan Regu (Danru)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Status Keaktifan</label>
+                                    <select id="mem-status" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-bold text-navy">
+                                        <option value="Aktif">Aktif Ronda</option>
+                                        <option value="Izin">Izin / Libur Sementara</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Hari Berhalangan (Opsional)</label>
+                                <select id="mem-avoid-day" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-semibold text-navy">
+                                    <option value="">Bisa malam apa saja</option>
+                                    <option value="Senin">Hindari malam Senin</option>
+                                    <option value="Selasa">Hindari malam Selasa</option>
+                                    <option value="Rabu">Hindari malam Rabu</option>
+                                    <option value="Kamis">Hindari malam Kamis</option>
+                                    <option value="Jumat">Hindari malam Jumat</option>
+                                    <option value="Sabtu">Hindari malam Sabtu</option>
+                                    <option value="Minggu">Hindari malam Minggu</option>
+                                </select>
+                                <p class="text-[11px] text-subink mt-1">Pembagian jadwal otomatis tidak akan menempatkan warga pada malam tersebut.</p>
+                            </div>
+
+                            <button type="submit" id="btn-submit-member" class="w-full py-3 rounded-xl text-sm font-bold btn-navy flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span>Simpan Data Warga</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Tabel / Daftar Warga (7 Kolom) -->
+                    <div class="lg:col-span-7 space-y-4">
+
+                        <!-- Filter Bar -->
+                        <div id="members-filter-bar" class="hidden civic-panel rounded-2xl p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                            <input type="text" id="mem-search" placeholder="Cari nama warga atau blok rumah..." oninput="renderMembersTable()" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-navy focus:bg-white focus:outline-none text-xs font-semibold text-navy">
+                            <div class="flex items-center gap-2">
+                                <select id="mem-filter-role" onchange="renderMembersTable()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-navy focus:outline-none">
+                                    <option value="ALL">Semua Warga</option>
+                                    <option value="Danru">Danru</option>
+                                    <option value="Anggota">Anggota</option>
+                                    <option value="Izin">Sedang Izin</option>
+                                </select>
+                                <button type="button" onclick="promptClearAllMembers()" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors">
+                                    Hapus Semua
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Empty State Warga -->
+                        <div id="members-empty-box" class="civic-panel rounded-3xl p-8 sm:p-12 text-center space-y-4">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 text-navy flex items-center justify-center mx-auto">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </div>
+                            <div class="space-y-1">
+                                <h3 class="text-lg font-extrabold text-navy">Belum Ada Warga Terdaftar</h3>
+                                <p class="text-xs text-subink max-w-md mx-auto leading-relaxed">
+                                    Tambahkan nama warga melalui formulir di sebelah kiri, atau gunakan tombol <strong>+ Tambah Banyak Nama</strong> untuk memasukkan daftar nama warga sekaligus.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Tabel Daftar Warga -->
+                        <div id="members-table-wrapper" class="hidden civic-panel rounded-3xl overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-line bg-slate-50 text-[10px] font-mono font-bold uppercase tracking-wider text-subink">
+                                            <th class="py-3.5 px-5">Nama &amp; Alamat</th>
+                                            <th class="py-3.5 px-3">Peran</th>
+                                            <th class="py-3.5 px-3">Jadwal Malam</th>
+                                            <th class="py-3.5 px-5 text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="members-table-body" class="divide-y divide-slate-100 text-xs">
+                                        <!-- Render dinamis JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 VIEW 3: PENGATURAN JADWAL RONDA MINGGUAN
+            ================================================================ -->
+            <section id="view-schedule" class="panel-view hidden space-y-6">
+
+                <!-- Header & Action Toolbar -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+                    <div>
+                        <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-civic">Langkah 3 dari 4</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy tracking-tight title-3d-navy">Jadwal Ronda Mingguan</h2>
+                        <p class="text-xs sm:text-sm text-subink mt-0.5">Gunakan pembagian otomatis untuk pemerataan adil, atau susun manual tiap malam.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="handleAutoAssignSchedule()" class="px-4 py-2.5 rounded-xl text-xs font-bold btn-civic flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>Bagi Otomatis</span>
+                        </button>
+
+                        <button type="button" onclick="promptClearSchedule()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-subink hover:text-rose-700 border border-slate-200 transition-colors">
+                            Reset Jadwal
+                        </button>
+
+                        <button type="button" onclick="copyScheduleToWhatsApp()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-navy border border-slate-300 transition-colors flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                            <span>Salin WA</span>
+                        </button>
+
+                        <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl text-xs font-bold btn-navy flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                            </svg>
+                            <span>Cetak Poster</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KOP RESMI JADWAL POS KAMLING (Tampil di Web & Saat Cetak) -->
+                <div class="civic-panel rounded-3xl p-6 sm:p-7 bg-white">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-navy pb-4">
+                        <div>
+                            <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-civic block">Daftar Piket Keamanan Lingkungan</span>
+                            <h3 id="poster-title" class="text-xl sm:text-2xl font-extrabold text-navy mt-0.5">Pos Kamling Lingkungan</h3>
+                            <p id="poster-subtitle" class="text-xs text-subink mt-0.5">Lengkapi Identitas Kampung pada Langkah 1 agar kop surat terisi otomatis.</p>
+                        </div>
+                        <div class="sm:text-right space-y-1">
+                            <span id="poster-periode-tag" class="inline-block px-3 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-mono font-bold text-navy">Periode Jadwal</span>
+                            <p id="poster-jam-text" class="text-xs font-mono text-subink">Jam Jaga: 22:00 – 04:00 WIB</p>
+                            <p id="poster-darurat-text" class="text-xs font-mono font-bold text-civic"></p>
+                        </div>
+                    </div>
+
+                    <!-- Kontrol Hari Aktif & Status Pemerataan (No-Print) -->
+                    <div class="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-xs font-extrabold text-navy mr-1">Hari Aktif:</span>
+                            <div id="days-toggle-bar" class="flex flex-wrap items-center gap-1.5">
+                                <!-- Render dinamis JS -->
+                            </div>
+                        </div>
+                        <div id="fairness-status-badge" class="text-xs font-mono font-bold text-subink">
+                            0 warga aktif
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert jika belum ada warga -->
+                <div id="schedule-empty-members-alert" class="civic-panel rounded-2xl p-5 bg-orange-50/80 border-orange-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 no-print">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-orange-100 text-civic flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-extrabold text-navy">Belum Ada Data Warga untuk Dijadwalkan</h4>
+                            <p class="text-xs text-slateink mt-0.5">Tambahkan dulu data warga pada menu <strong>2. Data Warga Ronda</strong> agar bisa dimasukkan ke jadwal Senin–Minggu.</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="switchView('members')" class="px-4 py-2 rounded-xl text-xs font-bold btn-navy shrink-0">
+                        Tambah Warga
+                    </button>
+                </div>
+
+                <!-- Grid 7 Malam Ronda -->
+                <div id="schedule-week-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                    <!-- Render dinamis JS -->
+                </div>
+
+                <!-- Kolom Pengesahan Ketua RT (Hanya Muncul Saat Cetak Poster) -->
+                <div class="hidden print-only pt-8">
+                    <div class="flex items-start justify-between gap-8 text-xs">
+                        <div class="space-y-1 max-w-md">
+                            <p class="font-bold">Tata Tertib Petugas Ronda:</p>
+                            <p id="print-rule-1">1. Petugas ronda hadir di pos 15 menit sebelum jam tugas dimulai.</p>
+                            <p>2. Wajib melakukan patroli keliling secara berkala dan mencatat laporan pada Buku Log Piket.</p>
+                            <p>3. Apabila berhalangan hadir wajib melapor kepada Komandan Regu atau mencari pengganti.</p>
+                        </div>
+                        <div class="text-center min-w-[210px]">
+                            <p>Mengetahui,</p>
+                            <p class="font-bold">Ketua RT / Koordinator Keamanan</p>
+                            <div class="h-16"></div>
+                            <p id="print-sign-name" class="font-bold underline">( ........................................ )</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 VIEW 4: BUKU LOG PIKET & LAPORAN KEAMANAN MALAM
+            ================================================================ -->
+            <section id="view-logs" class="panel-view hidden space-y-6">
+
+                <div>
+                    <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-civic">Langkah 4 dari 4</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-navy tracking-tight title-3d-navy">Buku Log Piket &amp; Situasi Malam</h2>
+                    <p class="text-xs sm:text-sm text-subink mt-0.5">Catat kehadiran petugas ronda, jam kontrol keliling, dan laporan situasi keamanan lingkungan tiap malam.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                    <!-- Form Input Log Malam (5 Kolom) -->
+                    <div class="lg:col-span-5 civic-panel rounded-3xl p-6 space-y-4 lg:sticky lg:top-6">
+                        <h3 class="text-base font-extrabold text-navy border-b border-line pb-3">Tulis Laporan Piket Malam</h3>
+
+                        <form id="log-entry-form" onsubmit="handleLogSubmit(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Tanggal Piket <span class="text-rose-600">*</span></label>
+                                    <input type="date" id="log-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-xs font-mono font-bold text-navy">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Malam Hari</label>
+                                    <select id="log-day" onchange="syncLogWithDaySchedule()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-xs font-bold text-navy">
+                                        <option value="Senin">Senin</option>
+                                        <option value="Selasa">Selasa</option>
+                                        <option value="Rabu">Rabu</option>
+                                        <option value="Kamis">Kamis</option>
+                                        <option value="Jumat">Jumat</option>
+                                        <option value="Sabtu">Sabtu</option>
+                                        <option value="Minggu">Minggu</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Pelapor / Komandan Regu <span class="text-rose-600">*</span></label>
+                                <input type="text" id="log-reporter" required placeholder="Nama petugas pencatat..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-bold text-navy">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Petugas yang Hadir</label>
+                                <input type="text" id="log-attendees" placeholder="Nama warga yang hadir berjaga..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-xs font-semibold text-navy">
+                                <p class="text-[11px] text-subink mt-1">Otomatis mengambil daftar petugas dari jadwal malam yang dipilih.</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Status Keamanan Malam</label>
+                                <select id="log-status" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-sm font-bold text-navy">
+                                    <option value="Aman">Aman &amp; Kondusif</option>
+                                    <option value="Perhatian">Perhatian / Tamu Lapor 1x24 Jam</option>
+                                    <option value="Kejadian">Ada Kejadian Khusus</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-navy mb-1.5">Catatan Kontrol Keliling <span class="text-rose-600">*</span></label>
+                                <textarea id="log-notes" rows="3" required placeholder="Contoh: Kontrol keliling blok A–D pukul 00.30 & 02.30 WIB, lampu jalan menyala normal, gerbang terkunci, situasi aman." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-xs font-medium text-navy leading-relaxed"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 rounded-xl text-sm font-bold btn-navy flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>Simpan ke Buku Log</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Daftar Riwayat Log (7 Kolom) -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div id="logs-empty-box" class="civic-panel rounded-3xl p-8 sm:p-12 text-center space-y-3">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 text-navy flex items-center justify-center mx-auto">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-lg font-extrabold text-navy">Buku Log Piket Masih Kosong</h3>
+                            <p class="text-xs text-subink max-w-md mx-auto leading-relaxed">
+                                Belum ada laporan piket ronda yang dicatat. Gunakan formulir di samping kiri untuk mencatat hasil ronda malam.
+                            </p>
+                        </div>
+
+                        <div id="logs-timeline-list" class="space-y-4">
+                            <!-- Render dinamis JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- =======================================================================
+         MODAL TAMBAH BANYAK NAMA WARGA SEKALIGUS (BULK ADD)
+    ======================================================================== -->
+    <div id="bulk-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm no-print">
+        <div class="civic-panel rounded-3xl p-6 max-w-md w-full space-y-4">
+            <div class="flex items-center justify-between border-b border-line pb-3">
+                <h4 class="text-base font-extrabold text-navy">Tambah Banyak Nama Warga</h4>
+                <button type="button" onclick="closeBulkAddModal()" class="text-subink hover:text-navy p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <p class="text-xs text-subink leading-relaxed">
+                Tempel atau ketik daftar nama warga (satu nama per baris). Kamu juga bisa menambahkan blok rumah dipisah tanda koma, contoh: <code class="font-mono bg-slate-100 px-1 rounded">Bpk. Andi, Blok A1</code>
+            </p>
+            <textarea id="bulk-names-textarea" rows="6" placeholder="Bpk. Hendra, Blok A1&#10;Bpk. Sutrisno, Blok A2&#10;Sdr. Dimas Pratama, Blok B4" class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-300 focus:border-navy focus:bg-white focus:outline-none text-xs font-semibold text-navy leading-relaxed"></textarea>
+            <div class="flex items-center justify-end gap-2.5 pt-1">
+                <button type="button" onclick="closeBulkAddModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-navy">Batal</button>
+                <button type="button" onclick="processBulkAddMembers()" class="px-4 py-2 rounded-xl text-xs font-bold btn-civic">Masukkan Semua Nama</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         CUSTOM CONFIRM MODAL (PENGGANTI ALERT / CONFIRM)
+    ======================================================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm no-print">
+        <div class="civic-panel rounded-3xl p-6 max-w-sm w-full space-y-4">
+            <div class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <div>
+                <h4 id="confirm-modal-title" class="text-base font-extrabold text-navy">Konfirmasi</h4>
+                <p id="confirm-modal-desc" class="text-xs text-subink mt-1 leading-relaxed">Lanjutkan tindakan ini?</p>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-navy">Batal</button>
+                <button type="button" id="confirm-modal-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- =======================================================================
+         JAVASCRIPT APPLICATION LOGIC (IN-MEMORY, ZERO SIMULATION DATA)
+    ======================================================================== -->
+    <script>
+        const DAYS_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+        const appState = {
+            camp: {
+                kampung: '',
+                rtrw: '',
+                desa: '',
+                pos: '',
+                jam: '22:00 – 04:00 WIB',
+                periode: '',
+                koordinator: '',
+                darurat: '',
+                aturan: ''
+            },
+            members: [], // { id, name, house, phone, role: 'Anggota'|'Danru', status: 'Aktif'|'Izin', avoidDay }
+            editingMemberId: null,
+            activeDays: {
+                Senin: true,
+                Selasa: true,
+                Rabu: true,
+                Kamis: true,
+                Jumat: true,
+                Sabtu: true,
+                Minggu: true
+            },
+            schedule: {
+                Senin: [],
+                Selasa: [],
+                Rabu: [],
+                Kamis: [],
+                Jumat: [],
+                Sabtu: [],
+                Minggu: []
+            },
+            dayNotes: {
+                Senin: '',
+                Selasa: '',
+                Rabu: '',
+                Kamis: '',
+                Jumat: '',
+                Sabtu: '',
+                Minggu: ''
+            },
+            logs: [] // { id, date, day, reporter, attendees, status, notes }
+        };
+
+        /* =====================================================================
+           1. NAVIGATION & COUNTERS
+        ===================================================================== */
+        function switchView(targetView) {
+            const views = ['setup', 'members', 'schedule', 'logs'];
+            views.forEach(v => {
+                const panel = document.getElementById(`view-${v}`);
+                const sideBtn = document.getElementById(`side-nav-${v}`);
+                const mobBtn = document.getElementById(`mob-nav-${v}`);
+
+                if (v === targetView) {
+                    panel.classList.remove('hidden');
+                    if (sideBtn) {
+                        sideBtn.classList.add('sidebar-link-active');
+                        sideBtn.classList.remove('text-slateink', 'hover:bg-slate-100');
+                    }
+                    if (mobBtn) {
+                        mobBtn.classList.add('bg-navy', 'text-white', 'font-bold');
+                        mobBtn.classList.remove('bg-slate-100', 'text-subink', 'font-semibold');
+                    }
+                } else {
+                    panel.classList.add('hidden');
+                    if (sideBtn) {
+                        sideBtn.classList.remove('sidebar-link-active');
+                        sideBtn.classList.add('text-slateink', 'hover:bg-slate-100');
+                    }
+                    if (mobBtn) {
+                        mobBtn.classList.remove('bg-navy', 'text-white', 'font-bold');
+                        mobBtn.classList.add('bg-slate-100', 'text-subink', 'font-semibold');
+                    }
+                }
+            });
+
+            if (targetView === 'members') renderMembersTable();
+            if (targetView === 'schedule') renderScheduleGrid();
+            if (targetView === 'logs') {
+                syncLogWithDaySchedule();
+                renderLogsTimeline();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function refreshAllCounters() {
+            const totalMembers = appState.members.length;
+            const totalLogs = appState.logs.length;
+            const activeDaysCount = DAYS_LIST.filter(d => appState.activeDays[d]).length;
+
+            let assignedSlots = 0;
+            DAYS_LIST.forEach(d => {
+                if (appState.activeDays[d]) {
+                    assignedSlots += appState.schedule[d].length;
+                }
+            });
+
+            // Sidebar & Mobile counters
+            document.getElementById('side-count-members').textContent = totalMembers;
+            document.getElementById('side-count-assigned').textContent = assignedSlots;
+            document.getElementById('side-count-logs').textContent = totalLogs;
+
+            document.getElementById('mob-count-members').textContent = totalMembers;
+            document.getElementById('mob-count-assigned').textContent = assignedSlots;
+            document.getElementById('mob-count-logs').textContent = totalLogs;
+
+            // Hero 3D Pos Board stats
+            document.getElementById('card-stat-warga').textContent = totalMembers;
+            document.getElementById('card-stat-days').textContent = activeDaysCount;
+            document.getElementById('card-stat-slots').textContent = assignedSlots;
+
+            // Members KPI bar
+            const danruCount = appState.members.filter(m => m.role === 'Danru').length;
+            const activeCount = appState.members.filter(m => m.status === 'Aktif').length;
+            const inactiveCount = appState.members.filter(m => m.status !== 'Aktif').length;
+
+            document.getElementById('stat-mem-total').textContent = totalMembers;
+            document.getElementById('stat-mem-danru').textContent = danruCount;
+            document.getElementById('stat-mem-active').textContent = activeCount;
+            document.getElementById('stat-mem-inactive').textContent = inactiveCount;
+        }
+
+        /* =====================================================================
+           2. IDENTITAS KAMPUNG & POS KAMLING
+        ===================================================================== */
+        function setQuickJam(val) {
+            document.getElementById('cfg-jam').value = val;
+            syncCampInfoLive();
+        }
+
+        function syncCampInfoLive() {
+            const kampung = document.getElementById('cfg-kampung').value.trim();
+            const rtrw = document.getElementById('cfg-rtrw').value.trim();
+            const desa = document.getElementById('cfg-desa').value.trim();
+            const pos = document.getElementById('cfg-pos').value.trim();
+            const jam = document.getElementById('cfg-jam').value.trim();
+            const periode = document.getElementById('cfg-periode').value.trim();
+            const koordinator = document.getElementById('cfg-koordinator').value.trim();
+            const darurat = document.getElementById('cfg-darurat').value.trim();
+            const aturan = document.getElementById('cfg-aturan').value.trim();
+
+            appState.camp = { kampung, rtrw, desa, pos, jam, periode, koordinator, darurat, aturan };
+
+            // Sidebar & Mobile Header
+            document.getElementById('side-camp-title').textContent = kampung || 'RondaKita';
+            document.getElementById('side-rtrw-badge').textContent = rtrw || 'Belum diisi';
+            document.getElementById('side-pos-badge').textContent = pos || '-';
+
+            document.getElementById('mobile-camp-title').textContent = kampung || 'RondaKita';
+            document.getElementById('mobile-rtrw-sub').textContent = [rtrw, pos].filter(Boolean).join(' • ') || 'Administrasi Pos Kamling';
+
+            // 3D Pos Card
+            document.getElementById('card-pos-name').textContent = pos || 'Pos Kamling Lingkungan';
+            document.getElementById('card-camp-name').textContent = [kampung, desa].filter(Boolean).join(' — ') || 'Nama kampung belum diisi';
+            document.getElementById('card-periode-pill').textContent = periode || 'Periode Aktif';
+            document.getElementById('card-rtrw').textContent = rtrw || '-';
+            document.getElementById('card-jam').textContent = jam || '22:00 – 04:00 WIB';
+            document.getElementById('card-koordinator').textContent = koordinator || '-';
+            document.getElementById('card-darurat').textContent = darurat || '-';
+
+            // Poster Header
+            document.getElementById('poster-title').textContent = pos
+                ? `${pos}${kampung ? ' — ' + kampung : ''}`
+                : (kampung ? `Jadwal Ronda ${kampung}` : 'Pos Kamling Lingkungan');
+
+            const subLine = [rtrw, desa].filter(Boolean).join(' • ');
+            document.getElementById('poster-subtitle').textContent = subLine || 'Lengkapi Identitas Kampung pada Langkah 1 agar kop surat terisi otomatis.';
+            document.getElementById('poster-periode-tag').textContent = periode || 'Periode Jadwal';
+            document.getElementById('poster-jam-text').textContent = `Jam Jaga: ${jam || '22:00 – 04:00 WIB'}`;
+            document.getElementById('poster-darurat-text').textContent = darurat ? `Kontak Darurat Pos: ${darurat}` : '';
+
+            // Print Footer
+            document.getElementById('print-sign-name').textContent = koordinator
+                ? `( ${koordinator} )`
+                : '( ........................................ )';
+            document.getElementById('print-rule-1').textContent = aturan
+                ? `1. ${aturan}`
+                : '1. Petugas ronda hadir di pos 15 menit sebelum jam tugas dimulai.';
+        }
+
+        function handleSaveCampConfig(e) {
+            e.preventDefault();
+            syncCampInfoLive();
+            showToast('Identitas kampung & pos kamling berhasil disimpan!', 'success');
+        }
+
+        function saveAndGoToMembers() {
+            const kampung = document.getElementById('cfg-kampung').value.trim();
+            if (!kampung) {
+                showToast('Masukkan terlebih dahulu Nama Kampung / Perumahan.', 'warning');
+                document.getElementById('cfg-kampung').focus();
+                return;
+            }
+            syncCampInfoLive();
+            showToast('Identitas kampung disimpan. Silakan tambahkan data warga.', 'success');
+            switchView('members');
+        }
+
+        /* =====================================================================
+           3. MANAJEMEN DATA WARGA
+        ===================================================================== */
+        function handleMemberFormSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('mem-name').value.trim();
+            const house = document.getElementById('mem-house').value.trim();
+            const phone = document.getElementById('mem-phone').value.trim();
+            const role = document.getElementById('mem-role').value;
+            const status = document.getElementById('mem-status').value;
+            const avoidDay = document.getElementById('mem-avoid-day').value;
+
+            if (!name) {
+                showToast('Nama lengkap warga wajib diisi.', 'warning');
+                return;
+            }
+
+            if (appState.editingMemberId) {
+                const idx = appState.members.findIndex(m => m.id === appState.editingMemberId);
+                if (idx !== -1) {
+                    appState.members[idx] = {
+                        ...appState.members[idx],
+                        name,
+                        house,
+                        phone,
+                        role,
+                        status,
+                        avoidDay
+                    };
+                    if (status !== 'Aktif') {
+                        DAYS_LIST.forEach(d => {
+                            appState.schedule[d] = appState.schedule[d].filter(s => s.memberId !== appState.editingMemberId);
+                        });
+                    } else if (role === 'Danru') {
+                        DAYS_LIST.forEach(d => {
+                            appState.schedule[d].forEach(s => {
+                                if (s.memberId === appState.editingMemberId) s.isDanru = true;
+                            });
+                        });
+                    }
+                }
+                showToast(`Data warga "${name}" diperbarui.`, 'success');
+            } else {
+                appState.members.push({
+                    id: 'w-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+                    name,
+                    house,
+                    phone,
+                    role,
+                    status,
+                    avoidDay
+                });
+                showToast(`"${name}" ditambahkan ke daftar warga.`, 'success');
+            }
+
+            resetMemberForm();
+            renderMembersTable();
+            refreshAllCounters();
+        }
+
+        function editMemberRecord(id) {
+            const mem = appState.members.find(m => m.id === id);
+            if (!mem) return;
+
+            appState.editingMemberId = mem.id;
+            document.getElementById('member-form-heading').textContent = `Edit: ${mem.name}`;
+            document.getElementById('btn-cancel-member-edit').classList.remove('hidden');
+            document.getElementById('btn-submit-member').innerHTML = `<span>Simpan Perubahan</span>`;
+
+            document.getElementById('mem-name').value = mem.name;
+            document.getElementById('mem-house').value = mem.house || '';
+            document.getElementById('mem-phone').value = mem.phone || '';
+            document.getElementById('mem-role').value = mem.role || 'Anggota';
+            document.getElementById('mem-status').value = mem.status || 'Aktif';
+            document.getElementById('mem-avoid-day').value = mem.avoidDay || '';
+            document.getElementById('mem-name').focus();
+        }
+
+        function resetMemberForm() {
+            appState.editingMemberId = null;
+            document.getElementById('member-form').reset();
+            document.getElementById('member-form-heading').textContent = 'Tambah Warga Baru';
+            document.getElementById('btn-cancel-member-edit').classList.add('hidden');
+            document.getElementById('btn-submit-member').innerHTML = `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Simpan Data Warga</span>
+            `;
+        }
+
+        function openBulkAddModal() {
+            document.getElementById('bulk-names-textarea').value = '';
+            const modal = document.getElementById('bulk-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('bulk-names-textarea').focus();
+        }
+
+        function closeBulkAddModal() {
+            const modal = document.getElementById('bulk-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function processBulkAddMembers() {
+            const raw = document.getElementById('bulk-names-textarea').value;
+            const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) {
+                showToast('Ketik minimal satu nama warga terlebih dahulu.', 'warning');
+                return;
+            }
+
+            lines.forEach((line, idx) => {
+                const parts = line.split(',');
+                const name = parts[0].trim();
+                const house = parts[1] ? parts[1].trim() : '';
+                if (name) {
+                    appState.members.push({
+                        id: 'w-' + Date.now() + '-' + idx + '-' + Math.floor(Math.random() * 999),
+                        name,
+                        house,
+                        phone: '',
+                        role: 'Anggota',
+                        status: 'Aktif',
+                        avoidDay: ''
+                    });
+                }
+            });
+
+            closeBulkAddModal();
+            renderMembersTable();
+            refreshAllCounters();
+            showToast(`${lines.length} nama warga berhasil ditambahkan!`, 'success');
+        }
+
+        function promptDeleteMember(id) {
+            const mem = appState.members.find(m => m.id === id);
+            if (!mem) return;
+
+            openConfirmModal(
+                'Hapus Data Warga?',
+                `"${mem.name}" akan dihapus dari daftar warga dan dikeluarkan dari jadwal ronda.`,
+                () => {
+                    appState.members = appState.members.filter(m => m.id !== id);
+                    DAYS_LIST.forEach(d => {
+                        appState.schedule[d] = appState.schedule[d].filter(s => s.memberId !== id);
+                    });
+                    if (appState.editingMemberId === id) resetMemberForm();
+                    renderMembersTable();
+                    renderScheduleGrid();
+                    refreshAllCounters();
+                    showToast(`"${mem.name}" telah dihapus.`, 'info');
+                }
+            );
+        }
+
+        function promptClearAllMembers() {
+            openConfirmModal(
+                'Hapus Semua Data Warga?',
+                'Seluruh daftar warga dan jadwal yang sudah disusun akan dikosongkan.',
+                () => {
+                    appState.members = [];
+                    DAYS_LIST.forEach(d => { appState.schedule[d] = []; });
+                    resetMemberForm();
+                    renderMembersTable();
+                    renderScheduleGrid();
+                    refreshAllCounters();
+                    showToast('Semua data warga dikosongkan.', 'info');
+                }
+            );
+        }
+
+        function renderMembersTable() {
+            const emptyBox = document.getElementById('members-empty-box');
+            const filterBar = document.getElementById('members-filter-bar');
+            const tableWrap = document.getElementById('members-table-wrapper');
+            const tbody = document.getElementById('members-table-body');
+
+            if (appState.members.length === 0) {
+                emptyBox.classList.remove('hidden');
+                filterBar.classList.add('hidden');
+                tableWrap.classList.add('hidden');
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+            filterBar.classList.remove('hidden');
+            tableWrap.classList.remove('hidden');
+
+            const q = (document.getElementById('mem-search')?.value || '').trim().toLowerCase();
+            const roleFilter = document.getElementById('mem-filter-role')?.value || 'ALL';
+
+            const filtered = appState.members.filter(m => {
+                const matchSearch = m.name.toLowerCase().includes(q) || (m.house || '').toLowerCase().includes(q);
+                if (!matchSearch) return false;
+                if (roleFilter === 'Danru') return m.role === 'Danru';
+                if (roleFilter === 'Anggota') return m.role === 'Anggota';
+                if (roleFilter === 'Izin') return m.status !== 'Aktif';
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-8 text-center text-xs text-subink">Tidak ada warga yang sesuai dengan kata kunci pencarian.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(mem => {
+                const assignedDays = DAYS_LIST.filter(d =>
+                    appState.activeDays[d] && appState.schedule[d].some(s => s.memberId === mem.id)
+                );
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition-colors">
+                        <td class="py-3.5 px-5">
+                            <div class="font-extrabold text-navy text-sm">${escapeHtml(mem.name)}</div>
+                            <div class="text-[11px] text-subink mt-0.5">
+                                ${mem.house ? escapeHtml(mem.house) : 'Alamat belum diisi'}
+                                ${mem.phone ? ` • <span class="font-mono">${escapeHtml(mem.phone)}</span>` : ''}
+                            </div>
+                            ${mem.avoidDay ? `<span class="inline-block mt-1 text-[10px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/80">Berhalangan: ${escapeHtml(mem.avoidDay)}</span>` : ''}
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <div class="space-y-1">
+                                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${mem.role === 'Danru' ? 'bg-orange-100 text-civic border border-orange-200' : 'bg-slate-100 text-slateink border border-slate-200'}">
+                                    ${mem.role === 'Danru' ? 'Danru' : 'Anggota'}
+                                </span>
+                                ${mem.status !== 'Aktif' ? `<span class="block w-fit px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Izin</span>` : ''}
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-3">
+                            ${assignedDays.length > 0
+                                ? `<div class="flex flex-wrap gap-1">${assignedDays.map(d => `<span class="px-2 py-0.5 rounded bg-blue-50 text-cobalt border border-blue-200 font-mono font-bold text-[10px]">${d}</span>`).join('')}</div>`
+                                : `<span class="text-[11px] text-subink italic">Belum terjadwal</span>`
+                            }
+                        </td>
+                        <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                            <button type="button" onclick="editMemberRecord('${mem.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-navy mr-1 transition-colors">
+                                Edit
+                            </button>
+                            <button type="button" onclick="promptDeleteMember('${mem.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 transition-colors">
+                                Hapus
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /* =====================================================================
+           4. PENGATURAN JADWAL RONDA MINGGUAN (OTOMATIS & MANUAL)
+        ===================================================================== */
+        function toggleActiveDay(day) {
+            const activeCount = DAYS_LIST.filter(d => appState.activeDays[d]).length;
+            if (appState.activeDays[day] && activeCount <= 1) {
+                showToast('Minimal harus ada 1 malam ronda yang aktif.', 'warning');
+                return;
+            }
+            appState.activeDays[day] = !appState.activeDays[day];
+            renderScheduleGrid();
+            refreshAllCounters();
+        }
+
+        function handleAutoAssignSchedule() {
+            const activeMembers = appState.members.filter(m => m.status === 'Aktif');
+            if (activeMembers.length === 0) {
+                showToast('Tambahkan minimal 1 warga berstatus Aktif Ronda terlebih dahulu.', 'warning');
+                switchView('members');
+                return;
+            }
+
+            const hasExisting = DAYS_LIST.some(d => appState.schedule[d].length > 0);
+            if (hasExisting) {
+                openConfirmModal(
+                    'Acak Ulang Jadwal Otomatis?',
+                    'Susunan petugas ronda yang ada sekarang akan diganti dengan pembagian baru yang merata.',
+                    () => executeFairDistribution()
+                );
+            } else {
+                executeFairDistribution();
+            }
+        }
+
+        function executeFairDistribution() {
+            const activeDaysList = DAYS_LIST.filter(d => appState.activeDays[d]);
+            const activeMembers = appState.members.filter(m => m.status === 'Aktif');
+            if (activeDaysList.length === 0 || activeMembers.length === 0) return;
+
+            DAYS_LIST.forEach(d => { appState.schedule[d] = []; });
+
+            const shuffle = (list) => [...list].sort(() => Math.random() - 0.5);
+            const danrus = shuffle(activeMembers.filter(m => m.role === 'Danru'));
+            const regulars = shuffle(activeMembers.filter(m => m.role !== 'Danru'));
+            const pool = [...danrus, ...regulars];
+
+            pool.forEach(mem => {
+                const sortedDays = [...activeDaysList].sort((a, b) => appState.schedule[a].length - appState.schedule[b].length);
+                let chosen = sortedDays.find(d => d !== mem.avoidDay);
+                if (!chosen) chosen = sortedDays[0];
+
+                const dayHasDanru = appState.schedule[chosen].some(s => s.isDanru);
+                appState.schedule[chosen].push({
+                    memberId: mem.id,
+                    isDanru: mem.role === 'Danru' || (!dayHasDanru && appState.schedule[chosen].length === 0)
+                });
+            });
+
+            renderScheduleGrid();
+            renderMembersTable();
+            refreshAllCounters();
+            showToast('Jadwal ronda berhasil dibagi merata!', 'success');
+        }
+
+        function addManualMemberToDay(day, memberId) {
+            if (!memberId) return;
+            const mem = appState.members.find(m => m.id === memberId);
+            if (!mem) return;
+
+            if (appState.schedule[day].some(s => s.memberId === memberId)) {
+                showToast(`${mem.name} sudah terjadwal pada malam ${day}.`, 'warning');
+                return;
+            }
+
+            const hasDanru = appState.schedule[day].some(s => s.isDanru);
+            appState.schedule[day].push({
+                memberId: mem.id,
+                isDanru: mem.role === 'Danru' || !hasDanru
+            });
+
+            renderScheduleGrid();
+            renderMembersTable();
+            refreshAllCounters();
+            showToast(`${mem.name} ditambahkan ke malam ${day}.`, 'success');
+        }
+
+        function removeMemberFromDay(day, memberId) {
+            appState.schedule[day] = appState.schedule[day].filter(s => s.memberId !== memberId);
+            renderScheduleGrid();
+            renderMembersTable();
+            refreshAllCounters();
+        }
+
+        function toggleDanruOnSlot(day, memberId) {
+            const slot = appState.schedule[day].find(s => s.memberId === memberId);
+            if (!slot) return;
+            slot.isDanru = !slot.isDanru;
+            renderScheduleGrid();
+        }
+
+        function updateDayNoteText(day, text) {
+            appState.dayNotes[day] = text;
+        }
+
+        function promptClearSchedule() {
+            const hasAny = DAYS_LIST.some(d => appState.schedule[d].length > 0);
+            if (!hasAny) {
+                showToast('Jadwal ronda sudah kosong.', 'info');
+                return;
+            }
+            openConfirmModal(
+                'Reset Jadwal Ronda?',
+                'Seluruh penempatan petugas pada hari Senin–Minggu akan dikosongkan.',
+                () => {
+                    DAYS_LIST.forEach(d => { appState.schedule[d] = []; });
+                    renderScheduleGrid();
+                    renderMembersTable();
+                    refreshAllCounters();
+                    showToast('Jadwal ronda berhasil dikosongkan.', 'info');
+                }
+            );
+        }
+
+        function renderScheduleGrid() {
+            // Day toggle buttons
+            const toggleBar = document.getElementById('days-toggle-bar');
+            toggleBar.innerHTML = DAYS_LIST.map(day => {
+                const active = appState.activeDays[day];
+                return `
+                    <button type="button" onclick="toggleActiveDay('${day}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition-all ${active ? 'bg-navy text-white border-navy' : 'bg-slate-100 text-subink border-slate-200 hover:text-navy'}">
+                        ${day}
+                    </button>
+                `;
+            }).join('');
+
+            const activeMembers = appState.members.filter(m => m.status === 'Aktif');
+            const emptyAlert = document.getElementById('schedule-empty-members-alert');
+            if (activeMembers.length === 0) {
+                emptyAlert.classList.remove('hidden');
+            } else {
+                emptyAlert.classList.add('hidden');
+            }
+
+            // Hitung warga aktif yang belum dapat jadwal
+            const scheduledIds = new Set();
+            DAYS_LIST.forEach(d => {
+                if (appState.activeDays[d]) {
+                    appState.schedule[d].forEach(s => scheduledIds.add(s.memberId));
+                }
+            });
+            const unscheduledCount = activeMembers.filter(m => !scheduledIds.has(m.id)).length;
+            const fairnessBadge = document.getElementById('fairness-status-badge');
+            if (activeMembers.length === 0) {
+                fairnessBadge.textContent = '0 warga aktif';
+                fairnessBadge.className = 'text-xs font-mono font-bold text-subink';
+            } else if (unscheduledCount > 0) {
+                fairnessBadge.textContent = `${unscheduledCount} dari ${activeMembers.length} warga aktif belum terjadwal`;
+                fairnessBadge.className = 'text-xs font-mono font-bold text-civic';
+            } else {
+                fairnessBadge.textContent = `Semua ${activeMembers.length} warga aktif sudah terjadwal`;
+                fairnessBadge.className = 'text-xs font-mono font-bold text-emerald-700';
+            }
+
+            // Render 7 Day Cards
+            const grid = document.getElementById('schedule-week-grid');
+            grid.innerHTML = DAYS_LIST.map(day => {
+                const isActive = appState.activeDays[day];
+                if (!isActive) {
+                    return `
+                        <div class="rounded-3xl p-5 bg-slate-100/80 border border-dashed border-slate-300 flex flex-col justify-between opacity-75 no-print">
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-base font-extrabold text-subink">${day}</h4>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-200 text-subink">Libur</span>
+                                </div>
+                                <p class="text-xs text-subink mt-3">Malam ${day} dinonaktifkan.</p>
+                            </div>
+                            <button type="button" onclick="toggleActiveDay('${day}')" class="mt-4 w-full py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-navy hover:bg-slate-50">
+                                Aktifkan Malam ${day}
+                            </button>
+                        </div>
+                    `;
+                }
+
+                const slots = appState.schedule[day];
+                const availableToPick = activeMembers.filter(m => !slots.some(s => s.memberId === m.id));
+
+                const slotsMarkup = slots.length > 0
+                    ? slots.map((slot, idx) => {
+                        const mem = appState.members.find(m => m.id === slot.memberId);
+                        if (!mem) return '';
+                        return `
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${slot.isDanru ? 'bg-orange-50/60 border-orange-200' : 'bg-slate-50 border-slate-200/80'}">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[11px] font-mono text-subink">${idx + 1}.</span>
+                                        <span class="text-xs font-extrabold text-navy truncate">${escapeHtml(mem.name)}</span>
+                                        ${slot.isDanru ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-civic text-white shrink-0">DANRU</span>` : ''}
+                                    </div>
+                                    ${mem.house ? `<span class="text-[10px] text-subink block pl-4 truncate">${escapeHtml(mem.house)}</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0 no-print">
+                                    <button type="button" onclick="toggleDanruOnSlot('${day}', '${mem.id}')" class="p-1 rounded text-[11px] font-bold ${slot.isDanru ? 'text-civic bg-orange-100' : 'text-subink hover:text-navy hover:bg-slate-200/70'}" title="Tandai / Lepas Komandan Regu">
+                                        ★
+                                    </button>
+                                    <button type="button" onclick="removeMemberFromDay('${day}', '${mem.id}')" class="p-1 rounded text-subink hover:text-rose-700 hover:bg-rose-50" title="Keluarkan">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')
+                    : `<div class="py-6 px-3 rounded-2xl border border-dashed border-slate-200 text-center text-[11px] text-subink">Belum ada petugas malam ${day}.</div>`;
+
+                return `
+                    <div class="civic-panel rounded-3xl p-5 flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between border-b border-line pb-2.5">
+                                <h4 class="text-base font-extrabold text-navy">${day}</h4>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold ${slots.length > 0 ? 'bg-blue-50 text-cobalt border border-blue-200' : 'bg-slate-100 text-subink'}">
+                                    ${slots.length} Orang
+                                </span>
+                            </div>
+                            <div class="space-y-2">
+                                ${slotsMarkup}
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-slate-100">
+                            ${activeMembers.length > 0 ? `
+                                <select onchange="addManualMemberToDay('${day}', this.value); this.value='';" class="w-full px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-navy focus:outline-none focus:border-navy no-print">
+                                    <option value="">+ Tambah warga malam ${day}...</option>
+                                    ${availableToPick.map(m => `<option value="${m.id}">${escapeHtml(m.name)}${m.house ? ' (' + escapeHtml(m.house) + ')' : ''}</option>`).join('')}
+                                </select>
+                            ` : ''}
+                            <input type="text" value="${escapeHtml(appState.dayNotes[day] || '')}" oninput="updateDayNoteText('${day}', this.value)" placeholder="Catatan malam (misal: jatah kopi/patroli)..." class="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 focus:border-navy focus:outline-none text-[11px] text-subink">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copyScheduleToWhatsApp() {
+            const c = appState.camp;
+            const headerTitle = c.pos
+                ? `${c.pos.toUpperCase()}${c.kampung ? ' — ' + c.kampung.toUpperCase() : ''}`
+                : (c.kampung ? `JADWAL RONDA ${c.kampung.toUpperCase()}` : 'JADWAL RONDA KAMPUNG');
+
+            let text = `*${headerTitle}*\n`;
+            if (c.rtrw || c.desa) text += `${[c.rtrw, c.desa].filter(Boolean).join(' • ')}\n`;
+            if (c.periode) text += `Periode: ${c.periode}\n`;
+            text += `Jam Tugas: ${c.jam || '22:00 – 04:00 WIB'}\n`;
+            text += `==============================\n\n`;
+
+            DAYS_LIST.forEach(day => {
+                if (!appState.activeDays[day]) return;
+                text += `*MALAM ${day.toUpperCase()}*\n`;
+                const slots = appState.schedule[day];
+                if (slots.length === 0) {
+                    text += `- (Belum ada petugas)\n`;
+                } else {
+                    slots.forEach((s, i) => {
+                        const mem = appState.members.find(m => m.id === s.memberId);
+                        if (mem) {
+                            text += `${i + 1}. ${mem.name}${mem.house ? ' (' + mem.house + ')' : ''}${s.isDanru ? ' *[DANRU]*' : ''}\n`;
+                        }
+                    });
+                }
+                if (appState.dayNotes[day]) {
+                    text += `_Catatan: ${appState.dayNotes[day]}_\n`;
+                }
+                text += `\n`;
+            });
+
+            if (c.darurat) text += `Kontak Darurat Pos: ${c.darurat}\n`;
+            if (c.koordinator) text += `Koordinator: ${c.koordinator}\n`;
+
+            copyTextSafe(text, 'Jadwal ronda format WhatsApp berhasil disalin!');
+        }
+
+        function prepareAndPrintPoster() {
+            switchView('schedule');
+            setTimeout(() => window.print(), 250);
+        }
+
+        /* =====================================================================
+           5. BUKU LOG PIKET & SITUASI MALAM
+        ===================================================================== */
+        function syncLogWithDaySchedule() {
+            const day = document.getElementById('log-day').value;
+            const slots = appState.schedule[day] || [];
+            if (slots.length > 0) {
+                const names = slots.map(s => appState.members.find(m => m.id === s.memberId)?.name).filter(Boolean);
+                document.getElementById('log-attendees').value = names.join(', ');
+
+                const danruSlot = slots.find(s => s.isDanru);
+                if (danruSlot && !document.getElementById('log-reporter').value) {
+                    const danruMem = appState.members.find(m => m.id === danruSlot.memberId);
+                    if (danruMem) document.getElementById('log-reporter').value = danruMem.name;
+                }
+            }
+        }
+
+        function handleLogSubmit(e) {
+            e.preventDefault();
+            const date = document.getElementById('log-date').value;
+            const day = document.getElementById('log-day').value;
+            const reporter = document.getElementById('log-reporter').value.trim();
+            const attendees = document.getElementById('log-attendees').value.trim();
+            const status = document.getElementById('log-status').value;
+            const notes = document.getElementById('log-notes').value.trim();
+
+            if (!date || !reporter || !notes) {
+                showToast('Lengkapi tanggal, pelapor, dan catatan patroli.', 'warning');
+                return;
+            }
+
+            appState.logs.unshift({
+                id: 'log-' + Date.now(),
+                date,
+                day,
+                reporter,
+                attendees,
+                status,
+                notes
+            });
+
+            document.getElementById('log-notes').value = '';
+            renderLogsTimeline();
+            refreshAllCounters();
+            showToast('Laporan piket malam berhasil disimpan!', 'success');
+        }
+
+        function copySingleLogToWA(logId) {
+            const entry = appState.logs.find(l => l.id === logId);
+            if (!entry) return;
+            const campName = appState.camp.kampung || 'Pos Kamling';
+            let text = `*LAPORAN PIKET RONDA — ${campName.toUpperCase()}*\n`;
+            text += `Tanggal: ${entry.date} (Malam ${entry.day})\n`;
+            text += `Status: ${entry.status}\n`;
+            text += `Pelapor: ${entry.reporter}\n`;
+            if (entry.attendees) text += `Petugas Hadir: ${entry.attendees}\n`;
+            text += `Catatan Patroli:\n${entry.notes}`;
+            copyTextSafe(text, 'Laporan piket malam disalin untuk WhatsApp!');
+        }
+
+        function deleteLogRecord(id) {
+            appState.logs = appState.logs.filter(l => l.id !== id);
+            renderLogsTimeline();
+            refreshAllCounters();
+            showToast('Catatan log dihapus.', 'info');
+        }
+
+        function renderLogsTimeline() {
+            const emptyBox = document.getElementById('logs-empty-box');
+            const listEl = document.getElementById('logs-timeline-list');
+
+            if (appState.logs.length === 0) {
+                emptyBox.classList.remove('hidden');
+                listEl.innerHTML = '';
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+
+            const badges = {
+                Aman: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                Perhatian: 'bg-amber-50 text-amber-800 border-amber-200',
+                Kejadian: 'bg-rose-50 text-rose-800 border-rose-200'
+            };
+
+            const labels = {
+                Aman: 'Aman & Kondusif',
+                Perhatian: 'Perlu Perhatian',
+                Kejadian: 'Kejadian Khusus'
+            };
+
+            listEl.innerHTML = appState.logs.map(entry => `
+                <div class="civic-panel rounded-3xl p-6 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-navy text-white text-xs font-mono font-bold">${escapeHtml(entry.date)}</span>
+                            <span class="text-sm font-extrabold text-navy">Malam ${escapeHtml(entry.day)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${badges[entry.status] || badges.Aman}">
+                                ${labels[entry.status] || entry.status}
+                            </span>
+                            <button type="button" onclick="copySingleLogToWA('${entry.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-navy" title="Salin ke WA">
+                                Salin WA
+                            </button>
+                            <button type="button" onclick="deleteLogRecord('${entry.id}')" class="p-1.5 rounded-lg text-subink hover:text-rose-700 hover:bg-rose-50" title="Hapus">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-slateink leading-relaxed">${escapeHtml(entry.notes)}</p>
+
+                    <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-subink bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                        <span>Pelapor: <strong class="text-navy">${escapeHtml(entry.reporter)}</strong></span>
+                        ${entry.attendees ? `<span>Petugas Hadir: <strong class="text-cobalt">${escapeHtml(entry.attendees)}</strong></span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* =====================================================================
+           6. UTILITIES (MODAL, TOAST, CLIPBOARD, 3D DEPTH TILT)
+        ===================================================================== */
+        function openConfirmModal(title, desc, onConfirm) {
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-desc').textContent = desc;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('confirm-modal-btn').onclick = () => {
+                closeConfirmModal();
+                onConfirm();
+            };
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyTextSafe(text, successMsg) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(successMsg, 'success');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'border-emerald-300 bg-white text-emerald-900',
+                info: 'border-slate-300 bg-white text-navy',
+                warning: 'border-orange-300 bg-white text-civic',
+                error: 'border-rose-300 bg-white text-rose-900'
+            };
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span><span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function attachDepthTilt(id, maxDeg = 5) {
+            const card = document.getElementById(id);
+            if (!card) return;
+            const stage = card.parentElement;
+
+            stage.addEventListener('mousemove', (e) => {
+                if (window.innerWidth < 1024) return;
+                const rect = stage.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                card.style.transform = `rotateX(${(-y * maxDeg * 2).toFixed(2)}deg) rotateY(${(x * maxDeg * 2).toFixed(2)}deg)`;
+            });
+
+            stage.addEventListener('mouseleave', () => {
+                card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /* =====================================================================
+           7. INIT
+        ===================================================================== */
+        window.onload = function () {
+            const todayIso = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('log-date');
+            if (dateInput) dateInput.value = todayIso;
+
+            syncCampInfoLive();
+            renderMembersTable();
+            renderScheduleGrid();
+            renderLogsTimeline();
+            refreshAllCounters();
+
+            attachDepthTilt('pos-3d-board', 5);
+        };
+    </script>
+</body>
+</html>
